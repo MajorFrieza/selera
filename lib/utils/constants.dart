@@ -43,6 +43,13 @@ class AppConstants {
     'Others',
   ];
 
+  // Public demo accounts (shown on the login screen for people trying the
+  // live web demo). Created and reset by firebase-tests/seed_demo.js.
+  // example.com is a reserved domain, so nobody can receive mail for these.
+  static const String demoCustomerEmail = 'demo.customer@example.com';
+  static const String demoSellerEmail = 'demo.seller@example.com';
+  static const String demoPassword = 'FoodHubDemo2026';
+
   // Pickup code prefix
   static const String pickupPrefix = 'FH';
 

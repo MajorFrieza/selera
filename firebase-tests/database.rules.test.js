@@ -343,3 +343,78 @@ test("publishes a completed order rating without exposing the private order", as
     }),
   );
 });
+
+test("rejects oversized images and text to protect the free database quota", async () => {
+  const ownerDatabase = testEnvironment
+    .authenticatedContext("seller-a")
+    .database();
+  const smallImage = "a".repeat(1000);
+  const hugeImage = "a".repeat(500001);
+
+  await assertSucceeds(
+    set(ref(ownerDatabase, "sellers/seller-a/imageUrl"), smallImage),
+  );
+  await assertFails(
+    set(ref(ownerDatabase, "sellers/seller-a/imageUrl"), hugeImage),
+  );
+  await assertFails(
+    set(ref(ownerDatabase, "sellers/seller-a/paymentQrUrl"), hugeImage),
+  );
+  await assertSucceeds(
+    set(ref(ownerDatabase, "menuItems/seller-a/item-a/imageUrl"), smallImage),
+  );
+  await assertFails(
+    set(ref(ownerDatabase, "menuItems/seller-a/item-a/imageUrl"), hugeImage),
+  );
+  await assertFails(
+    set(ref(ownerDatabase, "sellers/seller-a/stallName"), "x".repeat(81)),
+  );
+});
+
+test("only publishes reviews that match a real rated order", async () => {
+  const customerDatabase = testEnvironment
+    .authenticatedContext("customer-a")
+    .database();
+  const ownerDatabase = testEnvironment
+    .authenticatedContext("seller-a")
+    .database();
+
+  // Seller cannot invent a review for an order that was never rated.
+  await assertFails(
+    set(ref(ownerDatabase, "sellers/seller-a/reviews/order-b"), {
+      customerName: "Fake",
+      rating: 5,
+      createdAt: 1,
+    }),
+  );
+  await assertFails(
+    set(ref(ownerDatabase, "sellers/seller-a/reviews/made-up-order"), {
+      customerName: "Fake",
+      rating: 5,
+      createdAt: 1,
+    }),
+  );
+
+  await testEnvironment.withSecurityRulesDisabled(async (context) => {
+    await set(ref(context.database(), "orders/order-a/status"), "completed");
+  });
+  await assertSucceeds(
+    update(ref(customerDatabase, "orders/order-a"), { rating: 2 }),
+  );
+
+  // The published rating must equal the customer's order rating.
+  await assertFails(
+    set(ref(customerDatabase, "sellers/seller-a/reviews/order-a"), {
+      customerName: "Customer",
+      rating: 5,
+      createdAt: 1,
+    }),
+  );
+  await assertSucceeds(
+    set(ref(customerDatabase, "sellers/seller-a/reviews/order-a"), {
+      customerName: "Customer",
+      rating: 2,
+      createdAt: 1,
+    }),
+  );
+});

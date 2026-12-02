@@ -7,7 +7,9 @@ import '../services/database_service.dart';
 import '../utils/constants.dart';
 
 class CartProvider with ChangeNotifier {
-  final DatabaseService _dbService = DatabaseService();
+  // Created on first order so the cart logic works without Firebase
+  // (e.g. in unit tests).
+  late final DatabaseService _dbService = DatabaseService();
   final Uuid _uuid = const Uuid();
 
   final List<CartItemModel> _items = [];

@@ -35,9 +35,11 @@ class AuthService {
       createdAt: DateTime.now(),
     );
 
-    await _db
-        .ref('${AppConstants.usersPath}/${user.uid}')
-        .set(user.toMap());
+    await _saveProfileOrRollback(
+      credential.user!,
+      '${AppConstants.usersPath}/${user.uid}',
+      user.toMap(),
+    );
 
     await credential.user!.updateDisplayName(name);
     return user;
@@ -71,12 +73,34 @@ class AuthService {
       createdAt: DateTime.now(),
     );
 
-    await _db
-        .ref('${AppConstants.sellersPath}/${seller.uid}')
-        .set(seller.toMap());
+    await _saveProfileOrRollback(
+      credential.user!,
+      '${AppConstants.sellersPath}/${seller.uid}',
+      seller.toMap(),
+    );
 
     await credential.user!.updateDisplayName(stallName);
     return seller;
+  }
+
+  /// Writes a new account's profile. If the write fails, the just-created
+  /// auth account is deleted so the email can be used to register again
+  /// (otherwise it would exist without a profile and could never sign in).
+  Future<void> _saveProfileOrRollback(
+    User user,
+    String path,
+    Map<String, dynamic> profile,
+  ) async {
+    try {
+      await _db.ref(path).set(profile);
+    } catch (_) {
+      try {
+        await user.delete();
+      } catch (_) {
+        await _auth.signOut();
+      }
+      rethrow;
+    }
   }
 
   // ─── Login ────────────────────────────────────────────────────────────────

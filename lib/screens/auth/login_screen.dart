@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/auth_service.dart';
 import '../../utils/app_colors.dart';
+import '../../utils/constants.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -91,6 +92,17 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _signInAsDemo({required bool customer}) async {
+    setState(() {
+      _isCustomer = customer;
+      _emailCtrl.text = customer
+          ? AppConstants.demoCustomerEmail
+          : AppConstants.demoSellerEmail;
+      _passwordCtrl.text = AppConstants.demoPassword;
+    });
+    await _signIn();
   }
 
   Future<void> _signIn() async {
@@ -362,6 +374,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
+
+                    // Demo accounts for people trying the live demo
+                    _DemoAccessCard(
+                      enabled: !isLoading,
+                      onCustomer: () => _signInAsDemo(customer: true),
+                      onSeller: () => _signInAsDemo(customer: false),
+                    ),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -404,6 +424,86 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+}
+
+class _DemoAccessCard extends StatelessWidget {
+  final bool enabled;
+  final VoidCallback onCustomer;
+  final VoidCallback onSeller;
+
+  const _DemoAccessCard({
+    required this.enabled,
+    required this.onCustomer,
+    required this.onSeller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.play_circle_outline,
+                  size: 20, color: AppColors.primary),
+              SizedBox(width: 8),
+              Text(
+                'Just looking? Try the demo',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Sign in to a shared demo account. Open the seller demo in a '
+            'second tab to accept the orders you place as the customer.',
+            style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: enabled ? onCustomer : null,
+                  icon: const Icon(Icons.person_outline, size: 18),
+                  label: const Text('Demo customer'),
+                  style: _buttonStyle,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: enabled ? onSeller : null,
+                  icon: const Icon(Icons.storefront_outlined, size: 18),
+                  label: const Text('Demo seller'),
+                  style: _buttonStyle,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static final ButtonStyle _buttonStyle = OutlinedButton.styleFrom(
+    foregroundColor: AppColors.primary,
+    side: const BorderSide(color: AppColors.primary),
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  );
 }
 
 class _RoleCard extends StatelessWidget {

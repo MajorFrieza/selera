@@ -7,6 +7,30 @@ Accounts, orders, menus, and customer ratings use Firebase Authentication and
 Realtime Database. This version does not use Cloud Functions or require
 Firebase Blaze billing.
 
+## Live demo
+
+**Try it in your browser: https://majorfrieza.github.io/unimas_foodhub/**
+
+On the sign-in screen, tap **Demo customer** or **Demo seller**, or sign in
+manually:
+
+| Role     | Email                       | Password          |
+| -------- | --------------------------- | ----------------- |
+| Customer | `demo.customer@example.com` | `FoodHubDemo2026` |
+| Seller   | `demo.seller@example.com`   | `FoodHubDemo2026` |
+
+To see the whole order flow, open the demo in two browser windows (one
+normal, one private/incognito). Place an order at **Demo Kopitiam** as the
+customer, then confirm, prepare and complete it as the seller and watch the
+customer's tracking screen update live.
+
+The demo accounts are shared, so other visitors may see your test orders. Run
+`node firebase-tests/seed_demo.js` to restore the demo stall and menu if
+they get changed.
+
+The site is rebuilt and deployed by GitHub Actions
+(`.github/workflows/deploy-web.yml`) on every push to `master`.
+
 ## Local development
 
 1. Install the Flutter SDK. Node.js, the Firebase CLI, and Java are only needed
@@ -14,7 +38,8 @@ Firebase Blaze billing.
 2. Run `flutter pub get` from the repository root.
 3. Run `flutter run` to launch the app on a configured device.
 4. Run `flutter analyze` to check Dart code.
-5. Run `flutter run -d chrome` to launch the web version locally.
+5. Run `flutter run -d chrome` to launch the web version locally, and
+   `flutter test` to run the unit tests.
 6. To test database rules, run `npm install` in `firebase-tests/`, then from
    the repository root run
    `firebase emulators:exec --only database --project demo-unimas-foodhub "npm test --prefix firebase-tests"`.
