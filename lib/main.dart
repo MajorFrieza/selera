@@ -1,8 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
+import 'models/menu_item_model.dart';
+import 'models/order_model.dart';
+import 'models/seller_model.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'services/notification_service.dart';
@@ -51,33 +55,67 @@ class UnimasFoodHubApp extends StatelessWidget {
         title: 'UNIMAS FoodHub',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        initialRoute: '/',
-        routes: {
-          // Entry
-          '/': (_) => const SplashScreen(),
-          '/welcome': (_) => const WelcomeScreen(),
-
-          // Unified auth
-          '/login': (_) => const LoginScreen(),
-          '/register': (_) => const RegisterScreen(),
-
-          // Customer main scaffold (home, search, cart, orders, profile)
-          '/customer/home': (_) => const CustomerScaffold(),
-
-          // Customer detail screens (pushed on top of scaffold)
-          '/customer/search': (_) => const SearchScreen(),
-          '/customer/menu': (_) => const StallMenuScreen(),
-          '/customer/item': (_) => const FoodItemDetailScreen(),
-          '/customer/cart': (_) => const CartScreen(),
-          '/customer/order-tracking': (_) => const OrderTrackingScreen(),
-
-          // Seller main scaffold (dashboard, orders, menu, settings)
-          '/seller/home': (_) => const SellerScaffold(),
-
-          // Seller detail screens (pushed on top of scaffold)
-          '/seller/menu/add': (_) => const AddEditMenuItemScreen(),
-        },
+        // Always start at the splash screen, even when the browser URL points
+        // at a deeper route (page refresh or shared link). The splash screen
+        // then routes the user based on their sign-in state.
+        onGenerateInitialRoutes: (_) => [_splashRoute()],
+        onGenerateRoute: _onGenerateRoute,
       ),
     );
+  }
+
+  static Route<dynamic> _splashRoute() => MaterialPageRoute(
+        settings: const RouteSettings(name: '/'),
+        builder: (_) => const SplashScreen(),
+      );
+
+  /// Builds named routes. On the web, routes can be opened without the
+  /// arguments or sign-in they expect (browser forward button, edited URL),
+  /// so those cases fall back to the splash screen instead of crashing.
+  static Route<dynamic> _onGenerateRoute(RouteSettings settings) {
+    final args = settings.arguments;
+    final signedIn = FirebaseAuth.instance.currentUser != null;
+
+    Widget? page;
+    switch (settings.name) {
+      // Entry
+      case '/welcome':
+        page = const WelcomeScreen();
+      // Unified auth
+      case '/login':
+        page = const LoginScreen();
+      case '/register':
+        page = const RegisterScreen();
+
+      // Customer main scaffold (home, search, cart, orders, profile)
+      case '/customer/home':
+        if (signedIn) page = const CustomerScaffold();
+      // Customer detail screens (pushed on top of scaffold)
+      case '/customer/search':
+        if (signedIn) page = const SearchScreen();
+      case '/customer/menu':
+        if (signedIn && args is SellerModel) page = const StallMenuScreen();
+      case '/customer/item':
+        if (signedIn && args is MenuItemModel) {
+          page = const FoodItemDetailScreen();
+        }
+      case '/customer/cart':
+        if (signedIn) page = const CartScreen();
+      case '/customer/order-tracking':
+        if (signedIn && args is OrderModel) page = const OrderTrackingScreen();
+
+      // Seller main scaffold (dashboard, orders, menu, settings)
+      case '/seller/home':
+        if (signedIn) page = const SellerScaffold();
+      // Seller detail screens (pushed on top of scaffold)
+      case '/seller/menu/add':
+        if (signedIn && (args == null || args is MenuItemModel)) {
+          page = const AddEditMenuItemScreen();
+        }
+    }
+
+    if (page == null) return _splashRoute();
+    final screen = page;
+    return MaterialPageRoute(settings: settings, builder: (_) => screen);
   }
 }
