@@ -29,6 +29,17 @@ class CartProvider with ChangeNotifier {
   double get totalAmount =>
       _items.fold(0.0, (sum, item) => sum + item.subtotal);
 
+  /// Estimated preparation time: the slowest item in the cart, since a stall
+  /// prepares the items of one order together. Saved on the order so the
+  /// tracking screen shows the same estimate as the cart.
+  int get estimatedPrepMinutes {
+    if (_items.isEmpty) return 0;
+    return _items
+        .map((item) => item.menuItem.prepTime)
+        .reduce((a, b) => a > b ? a : b)
+        .clamp(1, 180);
+  }
+
   // ─── Add to Cart ──────────────────────────────────────────────────────────
 
   /// Returns false if the item is from a different stall (cart conflict).
@@ -117,6 +128,7 @@ class CartProvider with ChangeNotifier {
                 ))
             .toList(),
         note: note,
+        estimatedMinutes: estimatedPrepMinutes,
       );
       final placedOrder = await _dbService.placeOrder(
         order,

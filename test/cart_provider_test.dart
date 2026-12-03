@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:unimas_foodhub/models/menu_item_model.dart';
 import 'package:unimas_foodhub/providers/cart_provider.dart';
 
-MenuItemModel _item(String id, double price, {String sellerId = 'seller-a'}) {
+MenuItemModel _item(String id, double price,
+    {String sellerId = 'seller-a', int prepTime = 15}) {
   return MenuItemModel(
     id: id,
     sellerId: sellerId,
@@ -11,6 +12,7 @@ MenuItemModel _item(String id, double price, {String sellerId = 'seller-a'}) {
     price: price,
     category: 'Rice',
     isAvailable: true,
+    prepTime: prepTime,
     createdAt: DateTime(2026),
   );
 }
@@ -69,6 +71,15 @@ void main() {
       cart.clearCart();
       expect(cart.isEmpty, isTrue);
       expect(cart.currentStallName, isNull);
+    });
+
+    test('estimates preparation time from the slowest item', () {
+      expect(cart.estimatedPrepMinutes, 0);
+      cart.addItem(_item('tea', 2.5, prepTime: 3), 'seller-a', 'Stall A');
+      expect(cart.estimatedPrepMinutes, 3);
+      cart.addItem(_item('laksa', 9, prepTime: 15), 'seller-a', 'Stall A');
+      cart.addItem(_item('laksa', 9, prepTime: 15), 'seller-a', 'Stall A');
+      expect(cart.estimatedPrepMinutes, 15);
     });
 
     test('notifies listeners on change', () {

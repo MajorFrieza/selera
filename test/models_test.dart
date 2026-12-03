@@ -25,6 +25,7 @@ void main() {
           ),
         ],
         note: 'No sambal',
+        estimatedMinutes: 10,
       );
 
       final copy = OrderModel.fromMap('order-1', order.toMap());
@@ -34,6 +35,7 @@ void main() {
       expect(copy.createdAt, order.createdAt);
       expect(copy.pickupCode, order.pickupCode);
       expect(copy.note, 'No sambal');
+      expect(copy.estimatedMinutes, 10);
       expect(copy.rating, isNull);
       expect(copy.items.single.itemId, 'item-a');
       expect(copy.items.single.subtotal, 17);
@@ -47,6 +49,7 @@ void main() {
       }).toMap();
       expect(map['rating'], 4);
       expect(map.containsKey('comment'), isFalse);
+      expect(map.containsKey('estimatedMinutes'), isFalse);
     });
 
     test('copyWith changes only the status', () {

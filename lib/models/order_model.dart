@@ -48,6 +48,10 @@ class OrderModel {
   final int? rating;
   final String? comment;
 
+  /// Preparation estimate in minutes, saved when the order is placed so the
+  /// cart and the tracking screen show the same number. Null on old orders.
+  final int? estimatedMinutes;
+
   OrderModel({
     required this.id,
     required this.customerId,
@@ -62,6 +66,7 @@ class OrderModel {
     this.note,
     this.rating,
     this.comment,
+    this.estimatedMinutes,
   });
 
   factory OrderModel.fromMap(String id, Map<dynamic, dynamic> map) {
@@ -87,6 +92,9 @@ class OrderModel {
       note: map['note'],
       rating: map['rating'] != null ? (map['rating'] as num).toInt() : null,
       comment: map['comment'],
+      estimatedMinutes: map['estimatedMinutes'] != null
+          ? (map['estimatedMinutes'] as num).toInt()
+          : null,
     );
   }
 
@@ -109,6 +117,7 @@ class OrderModel {
       'note': note,
       if (rating != null) 'rating': rating,
       if (comment != null) 'comment': comment,
+      if (estimatedMinutes != null) 'estimatedMinutes': estimatedMinutes,
     };
   }
 
@@ -127,6 +136,7 @@ class OrderModel {
       note: note,
       rating: rating,
       comment: comment,
+      estimatedMinutes: estimatedMinutes,
     );
   }
 }

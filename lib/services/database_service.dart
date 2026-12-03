@@ -8,6 +8,7 @@ import '../models/seller_model.dart';
 import '../models/menu_item_model.dart';
 import '../models/order_model.dart';
 import '../utils/constants.dart';
+import '../utils/stream_utils.dart';
 
 class DatabaseService {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
@@ -24,9 +25,56 @@ class DatabaseService {
       ? sellerId == AppConstants.demoSellerUid
       : sellerId != AppConstants.demoSellerUid;
 
+  // ─── Shared live streams ──────────────────────────────────────────────────
+  //
+  // Screens call these from their build methods, often many times. Returning
+  // the same shared stream for the same data means a rebuild does not tear
+  // down and re-open the Firebase listener (which made screens blank out and
+  // reload every image), several widgets share one listener, and reopening a
+  // screen shows the last known data instantly while fresh data loads.
+
+  static final Map<String, Stream<dynamic>> _sharedStreams = {};
+
+  Stream<T> _shared<T>(String key, Stream<T> Function() create) {
+    final existing = _sharedStreams[key];
+    if (existing != null) return existing as Stream<T>;
+    // The type argument must be explicit: inside putIfAbsent it would be
+    // inferred as dynamic, and a Stream<dynamic> cannot be cast back to
+    // e.g. Stream<List<String>> (that crashed the home screen).
+    final stream = shareLatest<T>(create);
+    _sharedStreams[key] = stream;
+    return stream;
+  }
+
+  /// Stalls visible to the signed-in user (see [isStallVisible]).
+  Stream<List<SellerModel>> sellersStream() =>
+      _shared('sellers:demo=$isDemoCustomer', _sellersSource);
+
+  Stream<List<String>> favouriteStallIdsStream(String customerId) => _shared(
+      'favourites:$customerId', () => _favouriteStallIdsSource(customerId));
+
+  Stream<List<MenuItemModel>> menuItemsStream(String sellerId) =>
+      _shared('menu:$sellerId', () => _menuItemsSource(sellerId));
+
+  /// All menu items across visible stalls (home "Popular Right Now", search).
+  Stream<List<MenuItemModel>> allMenuItemsStream() =>
+      _shared('menu:all:demo=$isDemoCustomer', _allMenuItemsSource);
+
+  Stream<OrderModel?> orderStream(String orderId) =>
+      _shared('order:$orderId', () => _orderSource(orderId));
+
+  Stream<List<OrderModel>> customerOrdersStream(String customerId) => _shared(
+      'orders:customer:$customerId', () => _customerOrdersSource(customerId));
+
+  Stream<List<OrderModel>> sellerOrdersStream(String sellerId) => _shared(
+      'orders:seller:$sellerId', () => _sellerOrdersSource(sellerId));
+
+  Stream<List<ReviewModel>> sellerReviewsStream(String sellerId) =>
+      _shared('reviews:$sellerId', () => _sellerReviewsSource(sellerId));
+
   // ─── Sellers ──────────────────────────────────────────────────────────────
 
-  Stream<List<SellerModel>> sellersStream() {
+  Stream<List<SellerModel>> _sellersSource() {
     // The demo customer only needs one stall, so read just that node instead
     // of downloading every stall (and its images).
     if (isDemoCustomer) {
@@ -70,7 +118,7 @@ class DatabaseService {
     await _db.ref('${AppConstants.usersPath}/$uid').update(updates);
   }
 
-  Stream<List<String>> favouriteStallIdsStream(String customerId) {
+  Stream<List<String>> _favouriteStallIdsSource(String customerId) {
     return _db
         .ref('${AppConstants.usersPath}/$customerId/favorites')
         .onValue
@@ -106,7 +154,7 @@ class DatabaseService {
 
   // ─── Menu Items ───────────────────────────────────────────────────────────
 
-  Stream<List<MenuItemModel>> menuItemsStream(String sellerId) {
+  Stream<List<MenuItemModel>> _menuItemsSource(String sellerId) {
     return _db
         .ref('${AppConstants.menuItemsPath}/$sellerId')
         .onValue
@@ -122,8 +170,8 @@ class DatabaseService {
 
   /// Returns all menu items across all sellers as a flat list.
   /// Used for the home screen "Popular Right Now" section.
-  Stream<List<MenuItemModel>> allMenuItemsStream() {
-    if (isDemoCustomer) return menuItemsStream(AppConstants.demoSellerUid);
+  Stream<List<MenuItemModel>> _allMenuItemsSource() {
+    if (isDemoCustomer) return _menuItemsSource(AppConstants.demoSellerUid);
     return _db.ref(AppConstants.menuItemsPath).onValue.map((event) {
       if (event.snapshot.value == null) return [];
       final sellersMap = event.snapshot.value as Map<dynamic, dynamic>;
@@ -174,7 +222,7 @@ class DatabaseService {
     return orderRef.key!;
   }
 
-  Stream<OrderModel?> orderStream(String orderId) {
+  Stream<OrderModel?> _orderSource(String orderId) {
     return _db.ref('${AppConstants.ordersPath}/$orderId').onValue.map((event) {
       if (event.snapshot.value == null) return null;
       return OrderModel.fromMap(
@@ -182,7 +230,7 @@ class DatabaseService {
     });
   }
 
-  Stream<List<OrderModel>> customerOrdersStream(String customerId) {
+  Stream<List<OrderModel>> _customerOrdersSource(String customerId) {
     return _db
         .ref(AppConstants.ordersPath)
         .orderByChild('customerId')
@@ -199,7 +247,7 @@ class DatabaseService {
     });
   }
 
-  Stream<List<OrderModel>> sellerOrdersStream(String sellerId) {
+  Stream<List<OrderModel>> _sellerOrdersSource(String sellerId) {
     return _db
         .ref(AppConstants.ordersPath)
         .orderByChild('sellerId')
@@ -300,7 +348,7 @@ class DatabaseService {
   }
 
   /// Returns public reviews for a seller, including ratings without comments.
-  Stream<List<ReviewModel>> sellerReviewsStream(String sellerId) {
+  Stream<List<ReviewModel>> _sellerReviewsSource(String sellerId) {
     return _db
         .ref('${AppConstants.sellersPath}/$sellerId/reviews')
         .onValue

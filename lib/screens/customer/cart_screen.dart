@@ -12,6 +12,9 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    // The cart is both a tab (no back button needed) and a page opened from
+    // "View Cart" (needs one, or the user is stuck there).
+    final openedAsPage = ModalRoute.of(context)?.canPop ?? false;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -19,6 +22,14 @@ class CartScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         elevation: 0,
         automaticallyImplyLeading: false,
+        leading: openedAsPage
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new,
+                    size: 20, color: AppColors.textPrimary),
+                tooltip: 'Back',
+                onPressed: () => Navigator.pop(context),
+              )
+            : null,
         title: const Text(
           'My Cart',
           style: TextStyle(
@@ -238,7 +249,7 @@ class CartScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${_estimatedPrepTime(cart)} minutes',
+                                    '${cart.estimatedPrepMinutes} minutes',
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
@@ -335,13 +346,6 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  int _estimatedPrepTime(CartProvider cart) {
-    if (cart.items.isEmpty) return 15;
-    return cart.items
-        .map((i) => i.menuItem.prepTime)
-        .reduce((a, b) => a > b ? a : b);
-  }
-
   Future<void> _placeOrder(BuildContext context) async {
     final auth = context.read<AuthProvider>();
     final cart = context.read<CartProvider>();
@@ -351,9 +355,12 @@ class CartScreen extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (order != null) {
-      Navigator.pushNamed(
+      // Drop the cart / item / stall pages so "back" from tracking returns
+      // to the home screen instead of an empty cart.
+      Navigator.pushNamedAndRemoveUntil(
         context,
         '/customer/order-tracking',
+        (route) => route.settings.name == '/customer/home' || route.isFirst,
         arguments: order,
       );
     } else {

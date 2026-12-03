@@ -75,9 +75,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!mounted) return;
     if (ok) {
       if (auth.isCustomer) {
-        Navigator.pushReplacementNamed(context, '/customer/home');
+        // Clear welcome/login pages so back never returns to them.
+        Navigator.pushNamedAndRemoveUntil(
+            context, '/customer/home', (_) => false);
       } else {
-        Navigator.pushReplacementNamed(context, '/seller/home');
+        Navigator.pushNamedAndRemoveUntil(
+            context, '/seller/home', (_) => false);
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

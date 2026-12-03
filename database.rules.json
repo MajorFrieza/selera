@@ -96,6 +96,9 @@
         "comment": {
           ".write": "auth != null && data.parent().child('customerId').val() == auth.uid && data.parent().child('status').val() == 'completed' && !data.exists()",
           ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "estimatedMinutes": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 180"
         }
       }
     }

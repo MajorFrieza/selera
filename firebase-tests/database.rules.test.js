@@ -418,3 +418,27 @@ test("only publishes reviews that match a real rated order", async () => {
     }),
   );
 });
+
+test("accepts a sensible saved preparation estimate on new orders", async () => {
+  const customerDatabase = testEnvironment
+    .authenticatedContext("customer-a")
+    .database();
+  const order = (estimatedMinutes) => ({
+    customerId: "customer-a",
+    customerName: "Customer A",
+    sellerId: "seller-a",
+    stallName: "Stall A",
+    status: "pending",
+    totalAmount: 10,
+    createdAt: 3,
+    pickupCode: "FH4321",
+    estimatedMinutes,
+    items: {
+      "item-a": { name: "Test meal", price: 10, quantity: 1, subtotal: 10 },
+    },
+  });
+
+  await assertSucceeds(set(ref(customerDatabase, "orders/with-estimate"), order(15)));
+  await assertFails(set(ref(customerDatabase, "orders/bad-estimate"), order(0)));
+  await assertFails(set(ref(customerDatabase, "orders/huge-estimate"), order(999)));
+});

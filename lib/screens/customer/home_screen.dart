@@ -10,7 +10,6 @@ import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/image_helper.dart';
-import '../../utils/stream_utils.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onSwitchToSearch;
@@ -23,12 +22,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _db = DatabaseService();
   final _scrollController = ScrollController();
-  // Several sections listen to these streams, some subscribing later than
-  // others (during layout), so they must replay the latest value.
+  // Shared streams (see DatabaseService): several sections listen, some
+  // subscribing later than others, and each gets the latest value.
   late final Stream<List<MenuItemModel>> _menuItemsStream =
-      shareLatest(_db.allMenuItemsStream());
-  late final Stream<List<SellerModel>> _sellersStream =
-      shareLatest(_db.sellersStream());
+      _db.allMenuItemsStream();
+  late final Stream<List<SellerModel>> _sellersStream = _db.sellersStream();
   String _selectedCuisine = 'All';
 
   static const _cuisines = [

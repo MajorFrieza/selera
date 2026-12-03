@@ -19,10 +19,14 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   late Future<SellerModel?> _sellerFuture;
   late OrderModel _initialOrder;
   String? _lastNotifiedStatus;
+  bool _initialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Runs again on things like window resizes; fetch the stall only once.
+    if (_initialized) return;
+    _initialized = true;
     _initialOrder = ModalRoute.of(context)!.settings.arguments as OrderModel;
     _sellerFuture = db.getSeller(_initialOrder.sellerId);
   }
@@ -92,7 +96,9 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                               ),
                             )
                           : FutureBuilder<SellerModel?>(
-                              future: db.getSeller(current.sellerId),
+                              // Same stall for the whole order; reuse the
+                              // one fetch instead of refetching per update.
+                              future: _sellerFuture,
                               builder: (context, sellerSnap) {
                                 final name = sellerSnap.data?.stallName ?? '';
                                 return Text(
@@ -212,7 +218,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
                             ),
                           ),
                           Text(
-                            '${_estimatedTime(current.items)} minutes',
+                            '${current.estimatedMinutes ?? _estimatedTime(current.items)} minutes',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -398,6 +404,7 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
     return _stepState(currentStatus, stepStatus) == _StepState.done;
   }
 
+  /// Fallback for orders placed before the estimate was saved on the order.
   int _estimatedTime(List<OrderItemSnapshot> items) {
     if (items.isEmpty) return 10;
     final totalQty = items.fold(0, (sum, i) => sum + i.quantity);
