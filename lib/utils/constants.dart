@@ -49,6 +49,10 @@ class AppConstants {
   static const String demoCustomerEmail = 'demo.customer@example.com';
   static const String demoSellerEmail = 'demo.seller@example.com';
   static const String demoPassword = 'FoodHubDemo2026';
+  // UID of the demo seller account ("Demo Kopitiam"). The demo customer only
+  // sees this stall, and real customers never see it. seed_demo.js checks
+  // that this still matches the demo seller account.
+  static const String demoSellerUid = 'UH00P7kB3Xho6RcJrUzoH7jVOiC2';
 
   // Pickup code prefix
   static const String pickupPrefix = 'FH';

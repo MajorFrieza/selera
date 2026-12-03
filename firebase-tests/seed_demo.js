@@ -69,21 +69,44 @@ function db(method, path, idToken, data) {
   });
 }
 
+const fs = require("node:fs");
+const path = require("node:path");
+
+// Must match AppConstants.demoSellerUid in lib/utils/constants.dart.
+const EXPECTED_SELLER_UID = "UH00P7kB3Xho6RcJrUzoH7jVOiC2";
+
+// Generated photos for the demo stall, stored as base64 like the app does
+// (ImageHelper). Missing files are skipped, leaving the item without a photo.
+const IMAGE_DIR = path.join(__dirname, "demo-images");
+function image(file) {
+  const fullPath = path.join(IMAGE_DIR, file);
+  return fs.existsSync(fullPath)
+    ? fs.readFileSync(fullPath).toString("base64")
+    : undefined;
+}
+
 const now = Date.now();
 
 const menu = [
-  ["Nasi Lemak Ayam Goreng", "Coconut rice, sambal, egg, peanuts and crispy fried chicken.", 8.5, "Rice", true, 10, 750],
-  ["Nasi Goreng Kampung", "Village-style fried rice with anchovies and kangkung.", 7.0, "Rice", false, 12, 620],
-  ["Mee Goreng Mamak", "Spicy stir-fried yellow noodles with tofu and egg.", 7.5, "Noodles", true, 10, 580],
-  ["Laksa Sarawak", "Sarawak's famous laksa with prawns, chicken and omelette strips.", 9.0, "Noodles", true, 15, 520],
-  ["Roti Canai", "Flaky flatbread served with dhal curry.", 2.5, "Bread & Pastry", false, 5, 300],
-  ["Teh Tarik", "Pulled milk tea, hot or iced.", 2.5, "Drinks", true, 3, 150],
-  ["Kuih Lapis", "Steamed layered rice-flour cake.", 1.5, "Desserts", false, 2, 120],
+  ["nasi-lemak.jpg", "Nasi Lemak Ayam Goreng", "Coconut rice, sambal, egg, peanuts and crispy fried chicken.", 8.5, "Rice", true, 10, 750],
+  ["nasi-goreng-kampung.jpg", "Nasi Goreng Kampung", "Village-style fried rice with anchovies and kangkung.", 7.0, "Rice", false, 12, 620],
+  ["mee-goreng-mamak.jpg", "Mee Goreng Mamak", "Spicy stir-fried yellow noodles with tofu and egg.", 7.5, "Noodles", true, 10, 580],
+  ["laksa-sarawak.jpg", "Laksa Sarawak", "Sarawak's famous laksa with prawns, chicken and omelette strips.", 9.0, "Noodles", true, 15, 520],
+  ["roti-canai.jpg", "Roti Canai", "Flaky flatbread served with dhal curry.", 2.5, "Bread & Pastry", false, 5, 300],
+  ["teh-tarik.jpg", "Teh Tarik", "Pulled milk tea, hot or iced.", 2.5, "Drinks", true, 3, 150],
+  ["kuih-lapis.jpg", "Kuih Lapis", "Steamed layered rice-flour cake.", 1.5, "Desserts", false, 2, 120],
 ];
 
 async function main() {
   const seller = await signInOrCreate(SELLER_EMAIL);
   const customer = await signInOrCreate(CUSTOMER_EMAIL);
+  if (seller.localId !== EXPECTED_SELLER_UID) {
+    console.warn(
+      `WARNING: demo seller UID is ${seller.localId}. Update ` +
+        "AppConstants.demoSellerUid and EXPECTED_SELLER_UID to match, or " +
+        "the demo customer will not see the demo stall.",
+    );
+  }
 
   // Seller profile. PATCH keeps any reviews and the synced rating.
   const existingSeller =
@@ -103,11 +126,12 @@ async function main() {
     location: "Demo stall, UNIMAS",
     operatingHours: null, // no schedule = open whenever isOpen is true
     role: "seller",
+    imageUrl: image("stall.jpg") ?? null,
   });
 
   // Menu: replaced entirely so deleted or edited demo items come back.
   const items = {};
-  menu.forEach(([name, description, price, category, isPopular, prepTime, calories], i) => {
+  menu.forEach(([imageFile, name, description, price, category, isPopular, prepTime, calories], i) => {
     items[`demo-item-${i + 1}`] = {
       stallName: "Demo Kopitiam",
       name,
@@ -119,6 +143,7 @@ async function main() {
       prepTime,
       calories,
       createdAt: now,
+      ...(image(imageFile) ? { imageUrl: image(imageFile) } : {}),
     };
   });
   await db("PUT", `menuItems/${seller.localId}`, seller.idToken, items);

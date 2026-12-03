@@ -12,13 +12,38 @@ import '../utils/constants.dart';
 class DatabaseService {
   final FirebaseDatabase _db = FirebaseDatabase.instance;
 
+  // ─── Demo separation ──────────────────────────────────────────────────────
+
+  /// True when the shared demo customer account is signed in.
+  static bool get isDemoCustomer =>
+      FirebaseAuth.instance.currentUser?.email?.toLowerCase() ==
+      AppConstants.demoCustomerEmail;
+
+  /// The demo customer only sees the demo stall; real customers never do.
+  static bool isStallVisible(String sellerId) => isDemoCustomer
+      ? sellerId == AppConstants.demoSellerUid
+      : sellerId != AppConstants.demoSellerUid;
+
   // ─── Sellers ──────────────────────────────────────────────────────────────
 
   Stream<List<SellerModel>> sellersStream() {
+    // The demo customer only needs one stall, so read just that node instead
+    // of downloading every stall (and its images).
+    if (isDemoCustomer) {
+      const uid = AppConstants.demoSellerUid;
+      return _db.ref('${AppConstants.sellersPath}/$uid').onValue.map((event) {
+        if (event.snapshot.value == null) return <SellerModel>[];
+        return [
+          SellerModel.fromMap(uid, event.snapshot.value as Map<dynamic, dynamic>),
+        ];
+      });
+    }
     return _db.ref(AppConstants.sellersPath).onValue.map((event) {
       if (event.snapshot.value == null) return [];
       final map = event.snapshot.value as Map<dynamic, dynamic>;
-      return map.entries.map((entry) {
+      return map.entries
+          .where((entry) => isStallVisible(entry.key.toString()))
+          .map((entry) {
         return SellerModel.fromMap(
             entry.key.toString(), entry.value as Map<dynamic, dynamic>);
       }).toList();
@@ -98,12 +123,14 @@ class DatabaseService {
   /// Returns all menu items across all sellers as a flat list.
   /// Used for the home screen "Popular Right Now" section.
   Stream<List<MenuItemModel>> allMenuItemsStream() {
+    if (isDemoCustomer) return menuItemsStream(AppConstants.demoSellerUid);
     return _db.ref(AppConstants.menuItemsPath).onValue.map((event) {
       if (event.snapshot.value == null) return [];
       final sellersMap = event.snapshot.value as Map<dynamic, dynamic>;
       final items = <MenuItemModel>[];
       for (final sellerEntry in sellersMap.entries) {
         final sellerId = sellerEntry.key.toString();
+        if (!isStallVisible(sellerId)) continue;
         final itemsMap = sellerEntry.value as Map<dynamic, dynamic>?;
         if (itemsMap == null) continue;
         for (final itemEntry in itemsMap.entries) {

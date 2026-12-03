@@ -24,6 +24,10 @@ normal, one private/incognito). Place an order at **Demo Kopitiam** as the
 customer, then confirm, prepare and complete it as the seller and watch the
 customer's tracking screen update live.
 
+The demo customer only sees the demo stall, and real customers never see it,
+so demo orders stay separate from real stalls. The demo stall's photos are
+AI-generated and live in `firebase-tests/demo-images/`.
+
 The demo accounts are shared, so other visitors may see your test orders. Run
 `node firebase-tests/seed_demo.js` to restore the demo stall and menu if
 they get changed.
