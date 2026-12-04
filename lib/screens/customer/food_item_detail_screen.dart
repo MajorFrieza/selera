@@ -641,19 +641,25 @@ class _FoodItemDetailScreenState extends State<FoodItemDetailScreen> {
   }
 
   void _showAddedSnackbar(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('Added to cart'),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-        action: SnackBarAction(
-          label: 'View Cart',
-          textColor: Colors.white,
-          onPressed: () => Navigator.pushNamed(context, '/customer/cart'),
+    // The snackbar can outlive this page (the user goes back while it is
+    // still showing), so look up the navigator now instead of using this
+    // page's context when "View Cart" is tapped.
+    final navigator = Navigator.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Added to cart'),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+          action: SnackBarAction(
+            label: 'View Cart',
+            textColor: Colors.white,
+            onPressed: () => navigator.pushNamed('/customer/cart'),
+          ),
         ),
-      ),
-    );
+      );
   }
 
   Widget _heroBg() => Container(
