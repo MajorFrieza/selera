@@ -6,13 +6,14 @@ class AppColors {
   static const Color primaryDark = Color(0xFF6B0F2A);
   static const Color primaryLight = Color(0xFFA82048);
 
-  // Accent — Orange (CTAs, highlights, cart badge)
-  static const Color accent = Color(0xFFE8530A);
-  static const Color accentDark = Color(0xFFC94200);
-  static const Color accentLight = Color(0xFFFF7A35);
+  // Accent — Selera orange (the logo's flame): highlights, badges, quick-add
+  static const Color accent = Color(0xFFF26A1B);
+  static const Color accentDark = Color(0xFFD4560C);
+  static const Color accentLight = Color(0xFFFF8A45);
+  static const Color accentSoft = Color(0xFFFFF1E8);
 
   // Background
-  static const Color background = Color(0xFFF5F5F5);
+  static const Color background = Color(0xFFFAF7F4); // warm off-white
   static const Color surface = Color(0xFFFFFFFF);
   static const Color cardBackground = Color(0xFFFFFFFF);
 
@@ -45,4 +46,13 @@ class AppColors {
 
   // Popular badge
   static const Color popular = Color(0xFFE8A020);
+
+  // Selera brand gradient: maroon into the flame orange. Used for hero
+  // banners, the splash screen and the sign-in side panel.
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [primary, Color(0xFFB0233F), accent],
+    stops: [0.0, 0.55, 1.0],
+  );
 }

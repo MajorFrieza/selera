@@ -1,11 +1,11 @@
 {
-    "name": "UNIMAS FoodHub",
-    "short_name": "FoodHub",
+    "name": "Selera",
+    "short_name": "Selera",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FFFFFF",
-    "theme_color": "#880E4F",
-    "description": "Discover UNIMAS campus food stalls and order meals for pickup.",
+    "background_color": "#8B1538",
+    "theme_color": "#8B1538",
+    "description": "Order from UNIMAS campus food stalls and pick up without the queue.",
     "prefer_related_applications": false,
     "icons": [
         {

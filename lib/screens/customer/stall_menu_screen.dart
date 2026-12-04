@@ -448,10 +448,9 @@ class _MenuTabState extends State<_MenuTab> with AutomaticKeepAliveClientMixin {
                 // Category filter pills
                 SliverToBoxAdapter(
                   child: Container(
-                    color: Colors.white,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 0, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 0, 10),
                     child: SizedBox(
-                      height: 36,
+                      height: 40,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
                         itemCount: AppConstants.menuCategories.length,
@@ -466,12 +465,12 @@ class _MenuTabState extends State<_MenuTab> with AutomaticKeepAliveClientMixin {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 6),
+                                    horizontal: 16, vertical: 9),
                                 decoration: BoxDecoration(
                                   color: selected
                                       ? AppColors.primary
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(20),
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(30),
                                   border: Border.all(
                                     color: selected
                                         ? AppColors.primary
@@ -640,15 +639,15 @@ class _ReviewsTab extends StatelessWidget {
             SliverToBoxAdapter(
               child: Container(
                 margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+                      color: const Color(0xFF3B1A10).withValues(alpha: 0.05),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -924,16 +923,16 @@ class _ReviewCard extends StatelessWidget {
     final date = DateFormat('d MMM yyyy').format(review.createdAt);
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF3B1A10).withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -1033,26 +1032,26 @@ class _MenuItemTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-        padding: const EdgeInsets.all(12),
+        margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(22),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
+              color: const Color(0xFF3B1A10).withValues(alpha: 0.05),
+              blurRadius: 20,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(16),
               child: SizedBox(
-                width: 72,
-                height: 72,
+                width: 84,
+                height: 84,
                 child: ImageHelper.buildImage(
                   item.imageUrl,
                   fit: BoxFit.cover,

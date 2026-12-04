@@ -5,6 +5,8 @@ import '../../models/order_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/brand.dart';
+import '../../widgets/layout.dart';
 import '../../utils/constants.dart';
 import 'seller_dashboard_screen.dart';
 import 'seller_orders_screen.dart';
@@ -120,21 +122,7 @@ class _SellerScaffoldState extends State<SellerScaffold> {
                         setState(() => _currentIndex = index),
                     leading: const Padding(
                       padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      child: Row(
-                        children: [
-                          Icon(Icons.storefront_outlined,
-                              color: AppColors.primary, size: 26),
-                          SizedBox(width: 12),
-                          Text(
-                            'Seller Hub',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: SeleraWordmark(height: 30, suffix: 'seller'),
                     ),
                     destinations: [
                       const NavigationRailDestination(
@@ -167,7 +155,8 @@ class _SellerScaffoldState extends State<SellerScaffold> {
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1440),
+                      constraints: const BoxConstraints(
+                          maxWidth: AppLayout.maxContentWidth),
                       child: IndexedStack(
                         index: _currentIndex,
                         children: _pages,

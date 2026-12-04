@@ -119,7 +119,7 @@ async function main() {
     email: SELLER_EMAIL,
     phone: "012-345 6789",
     description:
-      "A demo stall for trying UNIMAS FoodHub. Place an order as the demo " +
+      "A demo stall for trying selera. Place an order as the demo " +
       "customer, then manage it from the demo seller account.",
     isOpen: true,
     cuisineType: "Malay",

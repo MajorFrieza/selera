@@ -277,17 +277,17 @@ class _FoodItemDetailScreenState extends State<FoodItemDetailScreen> {
                   // Add to Cart button
                   SizedBox(
                     width: double.infinity,
-                    height: 52,
+                    height: 56,
                     child: ElevatedButton.icon(
                       onPressed: item.isAvailable
                           ? () => _addToCart(context, item, cart)
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.accent,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(30),
                         ),
                       ),
                       icon: const Icon(Icons.shopping_cart_outlined, size: 20),
@@ -550,19 +550,19 @@ class _FoodItemDetailScreenState extends State<FoodItemDetailScreen> {
                                       const SizedBox(height: 28),
                                       SizedBox(
                                         width: double.infinity,
-                                        height: 52,
+                                        height: 56,
                                         child: ElevatedButton.icon(
                                           onPressed: item.isAvailable
                                               ? () => _addToCart(
                                                   context, item, cart)
                                               : null,
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: AppColors.primary,
+                                            backgroundColor: AppColors.accent,
                                             foregroundColor: Colors.white,
                                             elevation: 0,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
-                                                  BorderRadius.circular(14),
+                                                  BorderRadius.circular(30),
                                             ),
                                           ),
                                           icon: const Icon(

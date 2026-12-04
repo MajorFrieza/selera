@@ -4,6 +4,7 @@ import '../../models/menu_item_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/layout.dart';
 import '../../utils/image_helper.dart';
 
 class MenuManagementScreen extends StatefulWidget {
@@ -23,244 +24,252 @@ class _MenuManagementScreenState extends State<MenuManagementScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: const Text(
-          'My Menu',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).pushNamed(
-              '/seller/menu/add',
-              arguments: const <String, dynamic>{},
-            ),
-            icon: const Icon(Icons.add, size: 18, color: AppColors.primary),
-            label: const Text(
-              'Add Item',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: StreamBuilder<List<MenuItemModel>>(
-        stream: db.menuItemsStream(uid),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
-
-          final all = snapshot.data ?? [];
-
-          if (all.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 88,
-                    height: 88,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.restaurant_menu_outlined,
-                        size: 40, color: AppColors.primary),
-                  ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'No menu items yet',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Add your first item to start receiving orders',
-                    style: TextStyle(
-                        fontSize: 13, color: AppColors.textSecondary),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton.icon(
+      body: SafeArea(
+        child: CenteredContent(
+          maxWidth: 1000,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                child: PageHeader(
+                  title: 'My menu',
+                  subtitle: 'Add dishes and switch them on or off',
+                  trailing: ElevatedButton.icon(
                     onPressed: () => Navigator.of(context).pushNamed(
                       '/seller/menu/add',
                       arguments: const <String, dynamic>{},
                     ),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Add First Item'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.accent,
                       foregroundColor: Colors.white,
                       elevation: 0,
+                      // The theme makes buttons full-width by default; a
+                      // header button must size to its label.
                       minimumSize: const Size(0, 48),
-                      maximumSize: const Size(220, 48),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24)),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 28, vertical: 14),
-                      textStyle: const TextStyle(
-                          fontSize: 14, fontWeight: FontWeight.w600),
+                          horizontal: 20, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    icon: const Icon(Icons.add_rounded, size: 20),
+                    label: const Text(
+                      'Add item',
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                ],
-              ),
-            );
-          }
-
-          // Build category list from items
-          final categories = <String>['All'];
-          for (final item in all) {
-            if (!categories.contains(item.category)) {
-              categories.add(item.category);
-            }
-          }
-
-          // Ensure selected category is still valid
-          if (!categories.contains(_selectedCategory)) {
-            _selectedCategory = 'All';
-          }
-
-          final filtered = _selectedCategory == 'All'
-              ? all
-              : all.where((i) => i.category == _selectedCategory).toList();
-
-          return Column(
-            children: [
-              // Stats bar
-              Container(
-                color: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                child: Row(
-                  children: [
-                    _StatPill(
-                      label: '${all.length} Total',
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    _StatPill(
-                      label:
-                          '${all.where((i) => i.isAvailable).length} Available',
-                      color: AppColors.success,
-                    ),
-                    const SizedBox(width: 8),
-                    _StatPill(
-                      label:
-                          '${all.where((i) => !i.isAvailable).length} Hidden',
-                      color: AppColors.textSecondary,
-                    ),
-                  ],
                 ),
               ),
+              Expanded(
+                child: StreamBuilder<List<MenuItemModel>>(
+                  stream: db.menuItemsStream(uid),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return const Center(
+                        child:
+                            CircularProgressIndicator(color: AppColors.primary),
+                      );
+                    }
 
-              // Category filter tabs
-              Container(
-                color: Colors.white,
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: categories.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final cat = categories[i];
-                    final isSelected = cat == _selectedCategory;
-                    return GestureDetector(
-                      onTap: () =>
-                          setState(() => _selectedCategory = cat),
-                      child: Center(
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            cat,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: isSelected
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                              color: isSelected
-                                  ? Colors.white
-                                  : AppColors.textSecondary,
+                    final all = snapshot.data ?? [];
+
+                    if (all.isEmpty) {
+                      return Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 88,
+                              height: 88,
+                              decoration: BoxDecoration(
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.08),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.restaurant_menu_outlined,
+                                  size: 40, color: AppColors.primary),
                             ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'No menu items yet',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Add your first item to start receiving orders',
+                              style: TextStyle(
+                                  fontSize: 13, color: AppColors.textSecondary),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 24),
+                            ElevatedButton.icon(
+                              onPressed: () => Navigator.of(context).pushNamed(
+                                '/seller/menu/add',
+                                arguments: const <String, dynamic>{},
+                              ),
+                              icon: const Icon(Icons.add, size: 18),
+                              label: const Text('Add First Item'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                minimumSize: const Size(0, 48),
+                                maximumSize: const Size(220, 48),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24)),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 28, vertical: 14),
+                                textStyle: const TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+
+                    // Build category list from items
+                    final categories = <String>['All'];
+                    for (final item in all) {
+                      if (!categories.contains(item.category)) {
+                        categories.add(item.category);
+                      }
+                    }
+
+                    // Ensure selected category is still valid
+                    if (!categories.contains(_selectedCategory)) {
+                      _selectedCategory = 'All';
+                    }
+
+                    final filtered = _selectedCategory == 'All'
+                        ? all
+                        : all
+                            .where((i) => i.category == _selectedCategory)
+                            .toList();
+
+                    return Column(
+                      children: [
+                        // Stats bar
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
+                          child: Row(
+                            children: [
+                              _StatPill(
+                                label: '${all.length} Total',
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              _StatPill(
+                                label:
+                                    '${all.where((i) => i.isAvailable).length} Available',
+                                color: AppColors.success,
+                              ),
+                              const SizedBox(width: 8),
+                              _StatPill(
+                                label:
+                                    '${all.where((i) => !i.isAvailable).length} Hidden',
+                                color: AppColors.textSecondary,
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+
+                        // Category filter tabs
+                        SizedBox(
+                          height: 44,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: categories.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(width: 8),
+                            itemBuilder: (context, i) {
+                              final cat = categories[i];
+                              final isSelected = cat == _selectedCategory;
+                              return GestureDetector(
+                                onTap: () =>
+                                    setState(() => _selectedCategory = cat),
+                                child: Center(
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 14, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? AppColors.primary
+                                          : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      cat,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const Divider(height: 1),
+
+                        // Item count
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                          child: Row(
+                            children: [
+                              Text(
+                                '${filtered.length} item${filtered.length != 1 ? 's' : ''}',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Items list
+                        Expanded(
+                          child: filtered.isEmpty
+                              ? Center(
+                                  child: Text(
+                                    'No items in "$_selectedCategory"',
+                                    style: const TextStyle(
+                                        color: AppColors.textSecondary),
+                                  ),
+                                )
+                              : ListView.builder(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                                  itemCount: filtered.length,
+                                  itemBuilder: (_, i) => _MenuItemCard(
+                                    item: filtered[i],
+                                    sellerId: uid,
+                                    db: db,
+                                  ),
+                                ),
+                        ),
+                      ],
                     );
                   },
                 ),
               ),
-              const Divider(height: 1),
-
-              // Item count
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                child: Row(
-                  children: [
-                    Text(
-                      '${filtered.length} item${filtered.length != 1 ? 's' : ''}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Items list
-              Expanded(
-                child: filtered.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No items in "$_selectedCategory"',
-                          style: const TextStyle(
-                              color: AppColors.textSecondary),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                        itemCount: filtered.length,
-                        itemBuilder: (_, i) => _MenuItemCard(
-                          item: filtered[i],
-                          sellerId: uid,
-                          db: db,
-                        ),
-                      ),
-              ),
             ],
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).pushNamed(
-          '/seller/menu/add',
-          arguments: const <String, dynamic>{},
+          ),
         ),
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
@@ -306,15 +315,16 @@ class _MenuItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: const Color(0xFF3B1A10).withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -335,8 +345,8 @@ class _MenuItemCard extends StatelessWidget {
                   child: ImageHelper.buildImage(
                     item.imageUrl,
                     fit: BoxFit.cover,
-                    placeholder: const Icon(
-                        Icons.fastfood, color: AppColors.primary, size: 32),
+                    placeholder: const Icon(Icons.fastfood,
+                        color: AppColors.primary, size: 32),
                   ),
                 ),
                 if (item.isPopular)
@@ -395,9 +405,8 @@ class _MenuItemCard extends StatelessWidget {
                       color: item.isAvailable
                           ? AppColors.textPrimary
                           : AppColors.textSecondary,
-                      decoration: item.isAvailable
-                          ? null
-                          : TextDecoration.lineThrough,
+                      decoration:
+                          item.isAvailable ? null : TextDecoration.lineThrough,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

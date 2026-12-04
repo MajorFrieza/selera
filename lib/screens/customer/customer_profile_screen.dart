@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/layout.dart';
 
 class CustomerProfileScreen extends StatelessWidget {
   const CustomerProfileScreen({super.key});
@@ -12,159 +13,126 @@ class CustomerProfileScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final customer = auth.customer;
 
+    final name = customer?.name ?? 'Customer';
+    final initials = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+    final matric = customer?.matrixNo ?? '';
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: const Text(
-          'Profile',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => _showEditSheet(context, auth),
-            icon: const Icon(Icons.edit_outlined,
-                color: AppColors.primary, size: 18),
-            label: const Text(
-              'Edit',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Profile header
-            Container(
-              width: double.infinity,
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Column(
-                children: [
-                  // Avatar
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        customer?.name.isNotEmpty == true
-                            ? customer!.name[0].toUpperCase()
-                            : 'C',
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: CenteredContent(
+            maxWidth: 760,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const PageHeader(title: 'Profile'),
+                const SizedBox(height: 20),
+                // Identity card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(26),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.brandGradient,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        alignment: Alignment.center,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFFF4EC),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          initials.isEmpty ? 'C' : initials,
+                          style: const TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    customer?.name ?? 'Customer',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    customer?.email ?? '',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text(
-                      'Customer',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              matric.isNotEmpty
+                                  ? 'Matric $matric'
+                                  : 'Selera customer',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Contact info
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  _InfoRow(
-                    icon: Icons.email_outlined,
+                ),
+                const SizedBox(height: 16),
+                _ProfileGroup(children: [
+                  if (matric.isNotEmpty)
+                    _ProfileRow(
+                      icon: Icons.school_outlined,
+                      label: 'Matric ID',
+                      value: matric,
+                    ),
+                  _ProfileRow(
+                    icon: Icons.mail_outline_rounded,
                     label: 'Email',
                     value: customer?.email ?? '—',
                   ),
-                  const Divider(height: 1),
-                  _InfoRow(
+                  _ProfileRow(
                     icon: Icons.phone_outlined,
                     label: 'Phone',
                     value: (customer?.phone ?? '').isNotEmpty
                         ? customer!.phone
                         : '—',
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Log out
-            Container(
-              color: Colors.white,
-              child: ListTile(
-                onTap: () => _confirmLogout(context, auth),
-                leading: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                ]),
+                const SizedBox(height: 16),
+                _ProfileGroup(children: [
+                  _ProfileRow(
+                    icon: Icons.edit_outlined,
+                    label: 'Edit profile',
+                    iconColor: AppColors.accent,
+                    showChevron: true,
+                    onTap: () => _showEditSheet(context, auth),
                   ),
-                  child: const Icon(Icons.logout,
-                      size: 18, color: AppColors.error),
-                ),
-                title: const Text(
-                  'Log Out',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.error,
+                  _ProfileRow(
+                    icon: Icons.logout_rounded,
+                    label: 'Log out',
+                    iconColor: AppColors.error,
+                    labelColor: AppColors.error,
+                    onTap: () => _confirmLogout(context, auth),
                   ),
-                ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-              ),
+                ]),
+              ],
             ),
-            const SizedBox(height: 32),
-          ],
+          ),
         ),
       ),
     );
@@ -183,8 +151,7 @@ class CustomerProfileScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Log Out?'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
@@ -200,8 +167,8 @@ class CustomerProfileScreen extends StatelessWidget {
                     context, '/welcome', (route) => false);
               }
             },
-            child: const Text('Log Out',
-                style: TextStyle(color: AppColors.error)),
+            child:
+                const Text('Log Out', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -225,10 +192,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   @override
   void initState() {
     super.initState();
-    _nameCtrl =
-        TextEditingController(text: widget.auth.customer?.name ?? '');
-    _phoneCtrl =
-        TextEditingController(text: widget.auth.customer?.phone ?? '');
+    _nameCtrl = TextEditingController(text: widget.auth.customer?.name ?? '');
+    _phoneCtrl = TextEditingController(text: widget.auth.customer?.phone ?? '');
   }
 
   @override
@@ -325,8 +290,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
           ),
           const SizedBox(height: 16),
@@ -355,8 +320,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 14),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
           ),
           const SizedBox(height: 24),
@@ -383,8 +348,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                     )
                   : const Text(
                       'Save Changes',
-                      style: TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600),
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                     ),
             ),
           ),
@@ -394,34 +359,83 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _InfoRow(
-      {required this.icon, required this.label, required this.value});
+class _ProfileGroup extends StatelessWidget {
+  final List<Widget> children;
+  const _ProfileGroup({required this.children});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      child: Row(
+    return SurfaceCard(
+      padding: EdgeInsets.zero,
+      child: Column(
         children: [
-          Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.textHint)),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 14, color: AppColors.textPrimary)),
-            ],
-          ),
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.divider),
+            children[i],
+          ],
         ],
+      ),
+    );
+  }
+}
+
+class _ProfileRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String? value;
+  final Color iconColor;
+  final Color labelColor;
+  final bool showChevron;
+  final VoidCallback? onTap;
+
+  const _ProfileRow({
+    required this.icon,
+    required this.label,
+    this.value,
+    this.iconColor = AppColors.primary,
+    this.labelColor = AppColors.textPrimary,
+    this.showChevron = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(26),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 20),
+        child: Row(
+          children: [
+            Icon(icon, color: iconColor, size: 24),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: labelColor,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                value ?? '',
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+            if (showChevron) ...[
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AppColors.textSecondary),
+            ],
+          ],
+        ),
       ),
     );
   }

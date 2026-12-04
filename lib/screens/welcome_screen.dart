@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../widgets/brand.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -19,11 +20,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 800),
+      duration: const Duration(milliseconds: 700),
     );
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
     _slide = Tween<Offset>(
-      begin: const Offset(0, 0.10),
+      begin: const Offset(0, 0.06),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOut));
     _ctrl.forward();
@@ -35,511 +36,351 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.dispose();
   }
 
+  Widget _animated(Widget child) => FadeTransition(
+        opacity: _fade,
+        child: SlideTransition(position: _slide, child: child),
+      );
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= 900) {
-          return _buildDesktopWelcome(context, constraints);
-        }
-        return _buildMobileWelcome(context, constraints);
-      },
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= 900
+            ? _buildDesktop(context)
+            : _buildMobile(context),
+      ),
     );
   }
 
-  Widget _buildMobileWelcome(BuildContext context, BoxConstraints constraints) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/welcome_bg.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                Container(color: AppColors.primaryDark),
-          ),
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xD9000000),
-                  Color(0x80000000),
-                  Color(0x00000000),
-                ],
-                stops: [0.0, 0.38, 0.62],
-              ),
-            ),
-          ),
+  // ── Phone ────────────────────────────────────────────────────────────────
+
+  Widget _buildMobile(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: _animated(
           Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                height: constraints.maxHeight * 0.52,
-                child: SafeArea(
-                  bottom: false,
-                  child: FadeTransition(
-                    opacity: _fade,
-                    child: SlideTransition(
-                      position: _slide,
-                      child: _buildHero(),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: SeleraWordmark(height: 30),
+              ),
+              const SizedBox(height: 20),
+              const _HeroCard(),
+              const SizedBox(height: 20),
+              const Row(
+                children: [
+                  Expanded(
+                    child: _FeatureTile(
+                      icon: Icons.schedule_rounded,
+                      title: 'Order ahead',
                     ),
                   ),
-                ),
-              ),
-              Expanded(
-                child: FadeTransition(
-                  opacity: _fade,
-                  child: SlideTransition(
-                    position: _slide,
-                    child: _buildBottomPanel(context),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: _FeatureTile(
+                      icon: Icons.track_changes_rounded,
+                      title: 'Live status',
+                    ),
                   ),
-                ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: _FeatureTile(
+                      icon: Icons.storefront_rounded,
+                      title: 'Easy pickup',
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: 24),
+              _AuthButtons(context: context),
+              const SizedBox(height: 18),
+              const _Footer(),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDesktopWelcome(
-      BuildContext context, BoxConstraints constraints) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/welcome_bg.jpg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) =>
-                Container(color: AppColors.primaryDark),
-          ),
-          Container(color: Colors.black.withValues(alpha: 0.48)),
-          Row(
-            children: [
-              Expanded(
-                child: SafeArea(
-                  minimum: const EdgeInsets.all(48),
-                  child: FadeTransition(
-                    opacity: _fade,
-                    child: SlideTransition(
-                      position: _slide,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 600),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildBrandMark(size: 76),
-                              const SizedBox(height: 28),
-                              const Text(
-                                'UNIMAS FoodHub',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 48,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                'Your campus favourites, ready when you are.',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                  fontSize: 22,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                width: constraints.maxWidth * 0.43,
-                constraints: const BoxConstraints(minWidth: 420, maxWidth: 620),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(32),
-                  ),
-                ),
-                child: SafeArea(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(48),
-                      child: FadeTransition(
-                        opacity: _fade,
-                        child: SlideTransition(
-                          position: _slide,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Skip the queue.',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Savour the flavour.',
-                                style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              const Text(
-                                'Order ahead from your favourite UNIMAS stalls and pick up when it is ready.',
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 16,
-                                  height: 1.6,
-                                ),
-                              ),
-                              const SizedBox(height: 28),
-                              const _DesktopFeatureRow(
-                                icon: Icons.schedule_outlined,
-                                title: 'Order ahead',
-                                subtitle: 'Spend less time waiting in line.',
-                              ),
-                              const SizedBox(height: 16),
-                              const _DesktopFeatureRow(
-                                icon: Icons.location_on_outlined,
-                                title: 'Made for campus',
-                                subtitle: 'Find food from UNIMAS stalls.',
-                              ),
-                              const SizedBox(height: 16),
-                              const _DesktopFeatureRow(
-                                icon: Icons.auto_awesome_outlined,
-                                title: 'Fresh every day',
-                                subtitle: 'Discover what is cooking today.',
-                              ),
-                              const SizedBox(height: 36),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 54,
-                                child: ElevatedButton(
-                                  onPressed: () =>
-                                      Navigator.pushNamed(context, '/login'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Get Started',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 54,
-                                child: OutlinedButton(
-                                  onPressed: () =>
-                                      Navigator.pushNamed(context, '/register'),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.primary,
-                                    side: const BorderSide(
-                                        color: AppColors.primary),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Create an account',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 24),
-                              const Text(
-                                'Part of UNIMAS Smart Campus Initiative',
-                                style: TextStyle(
-                                  color: AppColors.textHint,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBrandMark({required double size}) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(size * 0.24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x55000000),
-            blurRadius: 28,
-            offset: Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(size * 0.24),
-        child: Image.asset(
-          'assets/images/logo.png',
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Icon(
-            Icons.restaurant_menu,
-            size: size * 0.5,
-            color: AppColors.primary,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildHero() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+  // ── Desktop / wide web ───────────────────────────────────────────────────
+
+  Widget _buildDesktop(BuildContext context) {
+    return Row(
       children: [
-        // Logo card
-        Container(
-          width: 96,
-          height: 96,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x55000000),
-                blurRadius: 28,
-                offset: Offset(0, 10),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(22),
-            child: Transform.scale(
-              scale: 1.3,
-              child: Image.asset(
-                'assets/images/logo.png',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const Icon(
-                  Icons.restaurant_menu,
-                  size: 48,
-                  color: AppColors.primary,
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(gradient: AppColors.brandGradient),
+            padding: const EdgeInsets.fromLTRB(56, 40, 56, 40),
+            child: SafeArea(
+              child: _animated(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SeleraWordmark(height: 36, onDark: true),
+                    const Spacer(),
+                    const _Eyebrow(onDark: true),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Hungry between\nclasses?',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 60,
+                        fontWeight: FontWeight.w800,
+                        height: 1.05,
+                        letterSpacing: -1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Skip the queue. Order from your favourite UNIMAS\n'
+                      'stalls and pick up when your lecture ends.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.88),
+                        fontSize: 18,
+                        height: 1.5,
+                      ),
+                    ),
+                    const Spacer(),
+                    const _FoodStack(size: 190),
+                    const Spacer(),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-
-        const SizedBox(height: 16),
-
-        const Text(
-          'UNIMAS FoodHub',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.5,
-            shadows: [
-              Shadow(
-                color: Color(0x66000000),
-                blurRadius: 8,
-                offset: Offset(0, 2),
+        SizedBox(
+          width: 520,
+          child: SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 56),
+                child: _animated(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Selamat datang 👋',
+                        style: TextStyle(
+                          color: AppColors.accent,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Your campus food,\nwithout the wait.',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 34,
+                          fontWeight: FontWeight.w800,
+                          height: 1.15,
+                          letterSpacing: -0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      const _FeatureRow(
+                        icon: Icons.schedule_rounded,
+                        title: 'Order ahead',
+                        subtitle: 'Place your order before you leave class.',
+                      ),
+                      const SizedBox(height: 16),
+                      const _FeatureRow(
+                        icon: Icons.track_changes_rounded,
+                        title: 'Live order status',
+                        subtitle: 'See when the stall confirms and finishes.',
+                      ),
+                      const SizedBox(height: 16),
+                      const _FeatureRow(
+                        icon: Icons.storefront_rounded,
+                        title: 'Pick up on campus',
+                        subtitle: 'Collect from UNIMAS stalls with a code.',
+                      ),
+                      const SizedBox(height: 36),
+                      _AuthButtons(context: context),
+                      const SizedBox(height: 22),
+                      const _Footer(),
+                    ],
+                  ),
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildBottomPanel(BuildContext context) {
+// ── Pieces ─────────────────────────────────────────────────────────────────
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard();
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(32),
-          topRight: Radius.circular(32),
-        ),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: AppColors.brandGradient,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.28),
+            blurRadius: 30,
+            offset: const Offset(0, 14),
+          ),
+        ],
       ),
-      padding: const EdgeInsets.fromLTRB(28, 26, 28, 0),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Two-tone tagline
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: const TextStyle(
-                  fontSize: 27,
-                  fontWeight: FontWeight.w800,
-                  height: 1.25,
-                ),
-                children: [
-                  const TextSpan(
-                    text: 'Skip the queue.\n',
-                    style: TextStyle(color: AppColors.textPrimary),
-                  ),
-                  TextSpan(
-                    text: 'Savour the flavour.',
-                    style: TextStyle(
-                      foreground: Paint()
-                        ..shader = const LinearGradient(
-                          colors: [Color(0xFF8B1538), Color(0xFFD4920A)],
-                        ).createShader(const Rect.fromLTWH(0, 0, 280, 0)),
-                    ),
-                  ),
-                ],
-              ),
+      padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Eyebrow(onDark: true),
+          const SizedBox(height: 14),
+          const Text(
+            'Hungry between\nclasses?',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 32,
+              fontWeight: FontWeight.w800,
+              height: 1.08,
+              letterSpacing: -0.8,
             ),
-
-            const SizedBox(height: 10),
-
-            const Text(
-              'Order ahead from your favourite UNIMAS stalls\nand pick up when it\'s ready.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                color: AppColors.textSecondary,
-                height: 1.55,
-              ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Skip the queue. Order now, pick up when your lecture ends.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.88),
+              fontSize: 14,
+              height: 1.45,
             ),
+          ),
+          const SizedBox(height: 18),
+          const Center(child: _FoodStack(size: 118)),
+        ],
+      ),
+    );
+  }
+}
 
-            const SizedBox(height: 20),
+/// Three overlapping, slightly rotated dish photos.
+class _FoodStack extends StatelessWidget {
+  final double size;
+  const _FoodStack({required this.size});
 
-            // Feature boxes
-            const Row(
-              children: [
-                _FeatureBox(
-                  icon: Icons.schedule_outlined,
-                  label: 'Order Ahead',
-                ),
-                SizedBox(width: 10),
-                _FeatureBox(
-                  icon: Icons.location_on_outlined,
-                  label: 'On-Campus',
-                ),
-                SizedBox(width: 10),
-                _FeatureBox(
-                  icon: Icons.auto_awesome_outlined,
-                  label: 'Fresh Daily',
-                ),
-              ],
+  @override
+  Widget build(BuildContext context) {
+    final offset = size * 0.72;
+    return SizedBox(
+      width: size + offset * 2,
+      height: size * 1.12,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: 0,
+            top: size * 0.12,
+            child: Transform.rotate(
+              angle: -0.12,
+              child: FoodPhoto(BrandFood.laksa, size: size),
             ),
-
-            const SizedBox(height: 24),
-
-            // Get Started
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pushNamed(context, '/login'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-                child: const Text(
-                  'Get Started',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ),
+          ),
+          Positioned(
+            left: offset * 2,
+            top: size * 0.12,
+            child: Transform.rotate(
+              angle: 0.12,
+              child: FoodPhoto(BrandFood.tehTarik, size: size),
             ),
+          ),
+          Positioned(
+            left: offset,
+            top: 0,
+            child: FoodPhoto(BrandFood.nasiLemak, size: size),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-            const SizedBox(height: 11),
+class _Eyebrow extends StatelessWidget {
+  final bool onDark;
+  const _Eyebrow({this.onDark = false});
 
-            // Create Account
-            SizedBox(
-              width: double.infinity,
-              height: 54,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pushNamed(context, '/register'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFD4920A),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28),
-                  ),
-                ),
-                child: const Text(
-                  "I'm new here — Create Account",
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            const Center(
-              child: Text(
-                'Part of UNIMAS Smart Campus Initiative',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textHint,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-          ],
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: onDark
+            ? Colors.white.withValues(alpha: 0.18)
+            : AppColors.accentSoft,
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Text(
+        'For UNIMAS students & staff',
+        style: TextStyle(
+          color: onDark ? Colors.white : AppColors.accent,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
 }
 
-class _DesktopFeatureRow extends StatelessWidget {
+class _FeatureTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  const _FeatureTile({required this.icon, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: const BoxDecoration(
+              color: AppColors.accentSoft,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.accent, size: 20),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeatureRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
-
-  const _DesktopFeatureRow({
+  const _FeatureRow({
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -550,13 +391,13 @@ class _DesktopFeatureRow extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
+            color: AppColors.accentSoft,
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, color: AppColors.primary),
+          child: Icon(icon, color: AppColors.accent, size: 22),
         ),
         const SizedBox(width: 14),
         Expanded(
@@ -587,36 +428,65 @@ class _DesktopFeatureRow extends StatelessWidget {
   }
 }
 
-class _FeatureBox extends StatelessWidget {
-  final IconData icon;
-  final String label;
+class _AuthButtons extends StatelessWidget {
+  final BuildContext context;
+  const _AuthButtons({required this.context});
 
-  const _FeatureBox({required this.icon, required this.label});
+  @override
+  Widget build(BuildContext _) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 54,
+          child: ElevatedButton(
+            onPressed: () => Navigator.pushNamed(context, '/login'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: shape,
+            ),
+            child: const Text(
+              'Get Started',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 54,
+          child: OutlinedButton(
+            onPressed: () => Navigator.pushNamed(context, '/register'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              backgroundColor: Colors.white,
+              side: const BorderSide(color: AppColors.border),
+              shape: shape,
+            ),
+            child: const Text(
+              'Create an account',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Footer extends StatelessWidget {
+  const _Footer();
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF9F0F2),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.primary, size: 22),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return const Text(
+      'Part of the UNIMAS Smart Campus Initiative',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: AppColors.textHint, fontSize: 12),
     );
   }
 }

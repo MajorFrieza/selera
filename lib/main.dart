@@ -38,11 +38,11 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await NotificationService.init();
-  runApp(const UnimasFoodHubApp());
+  runApp(const SeleraApp());
 }
 
-class UnimasFoodHubApp extends StatelessWidget {
-  const UnimasFoodHubApp({super.key});
+class SeleraApp extends StatelessWidget {
+  const SeleraApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class UnimasFoodHubApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => CartProvider()),
       ],
       child: MaterialApp(
-        title: 'UNIMAS FoodHub',
+        title: 'Selera',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         // Always start at the splash screen, even when the browser URL points
@@ -109,9 +109,9 @@ class UnimasFoodHubApp extends StatelessWidget {
         if (signedIn) page = const SellerScaffold();
       // Seller detail screens (pushed on top of scaffold)
       case '/seller/menu/add':
-        if (signedIn && (args == null || args is MenuItemModel)) {
-          page = const AddEditMenuItemScreen();
-        }
+        // A MenuItemModel argument means "edit"; anything else (callers pass
+        // nothing or an empty map) means "add new", so no type check here.
+        if (signedIn) page = const AddEditMenuItemScreen();
     }
 
     if (page == null) return _splashRoute();

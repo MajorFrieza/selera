@@ -1,7 +1,7 @@
 name: Deploy web demo
 
 # Builds the Flutter web app and publishes it to GitHub Pages at
-# https://majorfrieza.github.io/unimas_foodhub/ on every push to master.
+# https://majorfrieza.github.io/selera/ on every push to master.
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build web --release --base-href /unimas_foodhub/
+      - run: flutter build web --release --base-href /selera/
 
       - uses: actions/upload-pages-artifact@v3
         with:

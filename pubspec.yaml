@@ -1,5 +1,5 @@
 name: unimas_foodhub
-description: "UNIMAS FoodHub - Digital food ordering system for Universiti Malaysia Sarawak"
+description: "Selera - campus food pickup app for Universiti Malaysia Sarawak"
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -21,7 +21,6 @@ dependencies:
 
   # UI
   cupertino_icons: ^1.0.8
-  google_fonts: ^6.2.1
 
   # Utils
   intl: ^0.19.0
@@ -45,5 +44,22 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/welcome_bg.jpg
     - assets/images/logo.png
+    - assets/images/selera_mark.png
+    - assets/images/selera_logo.png
+    - assets/images/food/
+
+  # Plus Jakarta Sans (SIL OFL, see assets/fonts/OFL.txt), bundled so every
+  # weight renders properly and no fonts are fetched at runtime.
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

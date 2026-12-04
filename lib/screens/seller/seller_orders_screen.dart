@@ -38,14 +38,20 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
         automaticallyImplyLeading: false,
+        centerTitle: false,
+        toolbarHeight: 76,
+        titleSpacing: 20,
+        // Same big bold title as the other redesigned pages.
         title: const Text(
           'Orders',
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+            fontSize: 30,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.8,
             color: AppColors.textPrimary,
           ),
         ),
@@ -55,8 +61,9 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen>
           unselectedLabelColor: AppColors.textSecondary,
           indicatorColor: AppColors.primary,
           indicatorWeight: 2.5,
+          dividerColor: AppColors.border,
           labelStyle:
-              const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           tabs: const [
             Tab(text: 'Active'),
             Tab(text: 'History'),
@@ -85,11 +92,17 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen>
           return TabBarView(
             controller: _tabController,
             children: [
-              _OrderList(
-                orders: active,
-                db: db,
-                emptyMessage: 'No active orders',
-                emptyIcon: Icons.hourglass_empty_outlined,
+              // Wide screens get a kitchen board (one column per stage);
+              // phones keep the single list.
+              LayoutBuilder(
+                builder: (context, constraints) => constraints.maxWidth >= 980
+                    ? _KitchenBoard(orders: active, db: db)
+                    : _OrderList(
+                        orders: active,
+                        db: db,
+                        emptyMessage: 'No active orders',
+                        emptyIcon: Icons.hourglass_empty_outlined,
+                      ),
               ),
               _OrderList(
                 orders: past,
@@ -137,6 +150,154 @@ class _OrderList extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       itemCount: orders.length,
       itemBuilder: (context, i) => _OrderCard(order: orders[i], db: db),
+    );
+  }
+}
+
+// ─── Kitchen board (wide screens) ─────────────────────────────────────────────
+
+class _KitchenBoard extends StatelessWidget {
+  final List<OrderModel> orders;
+  final DatabaseService db;
+  const _KitchenBoard({required this.orders, required this.db});
+
+  @override
+  Widget build(BuildContext context) {
+    List<OrderModel> withStatus(Set<String> statuses) =>
+        orders.where((o) => statuses.contains(o.status)).toList();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: _BoardColumn(
+              title: 'NEW',
+              hint: 'needs accepting',
+              color: AppColors.accent,
+              orders: withStatus({AppConstants.statusPending}),
+              db: db,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _BoardColumn(
+              title: 'IN THE KITCHEN',
+              color: const Color(0xFFE0A100),
+              orders: withStatus({
+                AppConstants.statusConfirmed,
+                AppConstants.statusPreparing,
+              }),
+              db: db,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: _BoardColumn(
+              title: 'READY FOR PICKUP',
+              color: const Color(0xFF22A559),
+              orders: withStatus({AppConstants.statusReady}),
+              db: db,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BoardColumn extends StatelessWidget {
+  final String title;
+  final String? hint;
+  final Color color;
+  final List<OrderModel> orders;
+  final DatabaseService db;
+
+  const _BoardColumn({
+    required this.title,
+    required this.color,
+    required this.orders,
+    required this.db,
+    this.hint,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 10,
+              height: 10,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${orders.length}',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ),
+            if (hint != null && orders.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Text(
+                '· $hint',
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: orders.isEmpty
+              ? Align(
+                  alignment: Alignment.topCenter,
+                  child: Container(
+                    height: 120,
+                    width: double.infinity,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Text(
+                      'Nothing here',
+                      style: TextStyle(color: AppColors.textHint),
+                    ),
+                  ))
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  itemCount: orders.length,
+                  itemBuilder: (context, i) =>
+                      _OrderCard(order: orders[i], db: db, compact: true),
+                ),
+        ),
+      ],
     );
   }
 }
@@ -230,7 +391,15 @@ class _OrderCard extends StatelessWidget {
   final OrderModel order;
   final DatabaseService db;
 
-  const _OrderCard({required this.order, required this.db});
+  /// Kitchen-board version: no step bar (the column shows the stage),
+  /// customer name + pickup code in the header instead of the date.
+  final bool compact;
+
+  const _OrderCard({
+    required this.order,
+    required this.db,
+    this.compact = false,
+  });
 
   Future<void> _advance(BuildContext context) async {
     final next = _nextStatus(order.status);
@@ -362,7 +531,7 @@ class _OrderCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(compact ? 20 : 14),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -392,7 +561,11 @@ class _OrderCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        date,
+                        compact
+                            ? '${order.customerName} · ${order.pickupCode}'
+                            : date,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -407,7 +580,7 @@ class _OrderCard extends StatelessWidget {
           ),
 
           // Step progress (active orders only)
-          if (isActive) ...[
+          if (isActive && !compact) ...[
             const Divider(height: 1),
             _StepIndicator(currentStatus: order.status),
           ],

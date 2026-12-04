@@ -4,6 +4,7 @@ import '../../models/seller_model.dart';
 import '../../services/database_service.dart';
 import '../../services/notification_service.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/layout.dart';
 import '../../utils/constants.dart';
 import '../../utils/image_helper.dart';
 
@@ -35,25 +36,10 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget build(BuildContext context) {
     final order = _initialOrder;
 
+    final shortId = order.id.replaceAll('-', '').substring(0, 6).toUpperCase();
+
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          'Order #${order.id.replaceAll('-', '').substring(0, 6).toUpperCase()}',
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              size: 18, color: AppColors.textPrimary),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
       body: StreamBuilder<OrderModel?>(
         stream: db.orderStream(order.id),
         builder: (context, snap) {
@@ -63,321 +49,229 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
             NotificationService.notifyStatusChange(
                 current.stallName, current.status);
           }
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                // Stall info card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ordering from',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.8),
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      current.stallName.isNotEmpty
-                          ? Text(
-                              current.stallName,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                            )
-                          : FutureBuilder<SellerModel?>(
-                              // Same stall for the whole order; reuse the
-                              // one fetch instead of refetching per update.
-                              future: _sellerFuture,
-                              builder: (context, sellerSnap) {
-                                final name = sellerSnap.data?.stallName ?? '';
-                                return Text(
-                                  name.isNotEmpty ? name : 'Loading...',
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                );
-                              },
-                            ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
+          final stallName =
+              current.stallName.isNotEmpty ? current.stallName : 'the stall';
+          final isActive = current.status != AppConstants.statusCompleted &&
+              current.status != AppConstants.statusCancelled;
 
-                // Status steps card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Order Status',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _StatusStep(
-                        icon: Icons.receipt_long_outlined,
-                        title: 'Order Placed',
-                        subtitle: 'Waiting for confirmation',
-                        state: _stepState(
-                            current.status, AppConstants.statusPending),
-                      ),
-                      _StepConnector(
-                          done: _isStepDone(
-                              current.status, AppConstants.statusPending)),
-                      _StatusStep(
-                        icon: Icons.check_circle_outline,
-                        title: 'Confirmed',
-                        subtitle: 'Stall accepted your order',
-                        state: _stepState(
-                            current.status, AppConstants.statusConfirmed),
-                      ),
-                      _StepConnector(
-                          done: _isStepDone(
-                              current.status, AppConstants.statusConfirmed)),
-                      _StatusStep(
-                        icon: Icons.restaurant_outlined,
-                        title: 'Preparing',
-                        subtitle: 'Your food is being prepared',
-                        state: _stepState(
-                            current.status, AppConstants.statusPreparing),
-                      ),
-                      _StepConnector(
-                          done: _isStepDone(
-                              current.status, AppConstants.statusPreparing)),
-                      _StatusStep(
-                        icon: Icons.shopping_bag_outlined,
-                        title: 'Ready',
-                        subtitle: 'Ready for pickup!',
-                        state: _stepState(
-                            current.status, AppConstants.statusReady),
-                        isLast: true,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Estimated time banner
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8E1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.popular.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.access_time,
-                            color: AppColors.popular, size: 22),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Estimated Time',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          Text(
-                            '${current.estimatedMinutes ?? _estimatedTime(current.items)} minutes',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Order items card
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.05),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Order Summary',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ...current.items.map(
-                        (item) => Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Text(
-                                '${item.quantity}x',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  item.name,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                'RM ${item.subtotal.toStringAsFixed(2)}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const Divider(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Total',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            'RM ${current.totalAmount.toStringAsFixed(2)}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Payment QR card — shown for all active orders
-                if (current.status != AppConstants.statusCompleted &&
-                    current.status != AppConstants.statusCancelled)
-                  FutureBuilder<SellerModel?>(
-                    future: _sellerFuture,
-                    builder: (context, snap) {
-                      final qrUrl = snap.data?.paymentQrUrl;
-                      if (qrUrl == null || qrUrl.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return _PaymentQrCard(
+          final left = Column(
+            children: [
+              _PickupCodeCard(order: current, stallName: stallName),
+              if (isActive)
+                FutureBuilder<SellerModel?>(
+                  future: _sellerFuture,
+                  builder: (context, snap) {
+                    final qrUrl = snap.data?.paymentQrUrl;
+                    if (qrUrl == null || qrUrl.isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: _PaymentQrCard(
                         qrUrl: qrUrl,
                         total: current.totalAmount,
                         stallName: current.stallName,
-                      );
-                    },
-                  ),
-
-                // Rating card — only when completed and not yet rated
-                if (current.status == AppConstants.statusCompleted &&
-                    current.rating == null)
-                  _RatingCard(order: current, db: db),
-
-                if (current.status == AppConstants.statusCompleted &&
-                    current.rating != null)
-                  _RatedCard(rating: current.rating!, comment: current.comment),
-
+                      ),
+                    );
+                  },
+                ),
+              if (current.status == AppConstants.statusCompleted &&
+                  current.rating == null) ...[
                 const SizedBox(height: 16),
+                _RatingCard(order: current, db: db),
+              ],
+              if (current.status == AppConstants.statusCompleted &&
+                  current.rating != null) ...[
+                const SizedBox(height: 16),
+                _RatedCard(rating: current.rating!, comment: current.comment),
+              ],
+            ],
+          );
 
-                // Cancel button — only when still pending
-                if (current.status == AppConstants.statusPending)
-                  _CancelOrderButton(order: current, db: db),
-
-                // Back to home button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pushNamedAndRemoveUntil(
-                      context,
-                      '/customer/home',
-                      (route) => false,
+          final right = Column(
+            children: [
+              SurfaceCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Live status',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                    const SizedBox(height: 20),
+                    _StatusStep(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Order sent',
+                      subtitle: 'Waiting for the stall to accept',
+                      state: _stepState(
+                          current.status, AppConstants.statusPending),
                     ),
-                    child: const Text(
-                      'Back to Home',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                    _StepConnector(
+                        done: _isStepDone(
+                            current.status, AppConstants.statusPending)),
+                    _StatusStep(
+                      icon: Icons.check_circle_outline,
+                      title: 'Confirmed',
+                      subtitle: 'The stall accepted your order',
+                      state: _stepState(
+                          current.status, AppConstants.statusConfirmed),
                     ),
+                    _StepConnector(
+                        done: _isStepDone(
+                            current.status, AppConstants.statusConfirmed)),
+                    _StatusStep(
+                      icon: Icons.restaurant_outlined,
+                      title: 'Kitchen preparing',
+                      subtitle: 'Your food is on the wok',
+                      state: _stepState(
+                          current.status, AppConstants.statusPreparing),
+                    ),
+                    _StepConnector(
+                        done: _isStepDone(
+                            current.status, AppConstants.statusPreparing)),
+                    _StatusStep(
+                      icon: Icons.shopping_bag_outlined,
+                      title: 'Ready for pickup',
+                      subtitle: 'Show your code at the counter',
+                      state:
+                          _stepState(current.status, AppConstants.statusReady),
+                      isLast: true,
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 18),
+                      child: Divider(height: 1, color: AppColors.divider),
+                    ),
+                    ...current.items.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Row(
+                          children: [
+                            Text(
+                              '${item.quantity}×',
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.accent,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                item.name,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'RM${item.subtotal.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule_rounded,
+                            size: 18, color: AppColors.textSecondary),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'About ${current.estimatedMinutes ?? _estimatedTime(current.items)} min to prepare',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          'RM${current.totalAmount.toStringAsFixed(2)}',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (current.status == AppConstants.statusPending)
+                _CancelOrderButton(order: current, db: db),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                    context,
+                    '/customer/home',
+                    (route) => false,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: Colors.white,
+                    side: const BorderSide(color: AppColors.border),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30)),
+                  ),
+                  child: const Text(
+                    'Back to home',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
-                const SizedBox(height: 16),
-              ],
+              ),
+            ],
+          );
+
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              child: CenteredContent(
+                maxWidth: 1100,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PageHeader(
+                      title: 'Order #$shortId',
+                      subtitle: '$stallName · Pickup ASAP',
+                      onBack: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(height: 24),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        if (constraints.maxWidth <
+                            AppLayout.twoColumnBreakpoint) {
+                          return Column(children: [
+                            left,
+                            const SizedBox(height: 16),
+                            right,
+                          ]);
+                        }
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: left),
+                            const SizedBox(width: 24),
+                            Expanded(child: right),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
         },
@@ -413,6 +307,89 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
 }
 
 enum _StepState { done, active, pending }
+
+// ─── Pickup code card ─────────────────────────────────────────────────────────
+
+/// Big pickup-code card. Its colour and headline follow the order status so
+/// the customer can see at a glance whether to wait or go collect.
+class _PickupCodeCard extends StatelessWidget {
+  final OrderModel order;
+  final String stallName;
+  const _PickupCodeCard({required this.order, required this.stallName});
+
+  @override
+  Widget build(BuildContext context) {
+    final (Gradient gradient, String headline) = switch (order.status) {
+      AppConstants.statusReady => (
+          const LinearGradient(colors: [Color(0xFF22A559), Color(0xFF1B8C4A)]),
+          'READY — COME GET IT!',
+        ),
+      AppConstants.statusPreparing => (
+          const LinearGradient(
+              colors: [AppColors.accent, AppColors.accentDark]),
+          'BEING PREPARED',
+        ),
+      AppConstants.statusConfirmed => (
+          AppColors.brandGradient,
+          'CONFIRMED BY THE STALL',
+        ),
+      AppConstants.statusCompleted => (
+          const LinearGradient(colors: [Color(0xFF4B5563), Color(0xFF374151)]),
+          'COLLECTED · ENJOY!',
+        ),
+      AppConstants.statusCancelled => (
+          const LinearGradient(colors: [Color(0xFF9CA3AF), Color(0xFF6B7280)]),
+          'ORDER CANCELLED',
+        ),
+      _ => (AppColors.brandGradient, 'WAITING FOR THE STALL'),
+    };
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        children: [
+          Text(
+            headline,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              order.pickupCode.split('').join(' '),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 56,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Pickup code · show this at the $stallName counter',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.9),
+              fontSize: 14,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _StatusStep extends StatelessWidget {
   final IconData icon;

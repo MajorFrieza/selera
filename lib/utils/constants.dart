@@ -1,6 +1,7 @@
 class AppConstants {
   // App info
-  static const String appName = 'UNIMAS FoodHub';
+  static const String appName = 'selera';
+  static const String appTagline = 'Campus food, ready when you are.';
   static const String appVersion = '1.0.0';
 
   // User roles
@@ -55,7 +56,7 @@ class AppConstants {
   static const String demoSellerUid = 'UH00P7kB3Xho6RcJrUzoH7jVOiC2';
 
   // Pickup code prefix
-  static const String pickupPrefix = 'FH';
+  static const String pickupPrefix = 'SL';
 
   // Validation
   static const int minPasswordLength = 6;

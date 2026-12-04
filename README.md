@@ -1,15 +1,14 @@
-# UNIMAS FoodHub
+# Selera
 
-UNIMAS FoodHub is a Flutter app for discovering campus food stalls, placing
-pickup orders, and letting sellers manage menus and order status. Firebase
-Authentication and Realtime Database provide app identity and data storage.
-Accounts, orders, menus, and customer ratings use Firebase Authentication and
-Realtime Database. This version does not use Cloud Functions or require
+Selera (formerly UNIMAS FoodHub) is a Flutter app for discovering UNIMAS campus
+food stalls, placing pickup orders, and letting sellers manage menus and order
+status. Accounts, orders, menus, and customer ratings use Firebase
+Authentication and Realtime Database. This version does not use Cloud Functions or require
 Firebase Blaze billing.
 
 ## Live demo
 
-**Try it in your browser: https://majorfrieza.github.io/unimas_foodhub/**
+**Try it in your browser: https://majorfrieza.github.io/selera/**
 
 On the sign-in screen, tap **Demo customer** or **Demo seller**, or sign in
 manually:

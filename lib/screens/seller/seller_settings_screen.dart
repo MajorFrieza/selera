@@ -6,6 +6,7 @@ import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/image_helper.dart';
+import '../../widgets/layout.dart';
 
 class SellerSettingsScreen extends StatelessWidget {
   const SellerSettingsScreen({super.key});
@@ -17,215 +18,188 @@ class SellerSettingsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: const Text(
-          'Settings',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () => _showEditSheet(context, auth),
-            icon: const Icon(Icons.edit_outlined,
-                color: AppColors.primary, size: 18),
-            label: const Text(
-              'Edit',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w600,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Profile card
-            Container(
-              width: double.infinity,
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 28),
-              child: Column(
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(shape: BoxShape.circle),
-                    clipBehavior: Clip.hardEdge,
-                    child: ImageHelper.buildImage(
-                      seller?.imageUrl,
-                      fit: BoxFit.cover,
-                      placeholder: _stallInitialAvatar(seller?.stallName ?? ''),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          child: CenteredContent(
+            maxWidth: 860,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PageHeader(
+                  title: 'Settings',
+                  subtitle: 'Your stall profile, hours and payment QR',
+                  trailing: ElevatedButton.icon(
+                    onPressed: () => _showEditSheet(context, auth),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      // The theme makes buttons full-width by default; a
+                      // header button must size to its label.
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: const Text(
+                      'Edit stall',
+                      style: TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    seller?.stallName ?? 'My Stall',
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                ),
+                const SizedBox(height: 20),
+                // Stall identity card
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: AppColors.brandGradient,
+                    borderRadius: BorderRadius.circular(28),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    seller?.email ?? '',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 4),
+                        width: 76,
+                        height: 76,
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(20),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 3),
                         ),
-                        child: const Text(
-                          'Seller',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                          ),
+                        clipBehavior: Clip.antiAlias,
+                        child: ImageHelper.buildImage(
+                          seller?.imageUrl,
+                          fit: BoxFit.cover,
+                          placeholder:
+                              _stallInitialAvatar(seller?.stallName ?? ''),
                         ),
                       ),
-                      if (seller?.rating != null && seller!.rating > 0) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.popular.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.star,
-                                  size: 13, color: AppColors.popular),
-                              const SizedBox(width: 4),
-                              Text(
-                                seller.rating.toStringAsFixed(1),
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.popular,
-                                ),
+                      const SizedBox(width: 18),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              seller?.stallName ?? 'My Stall',
+                              style: const TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.4,
+                                color: Colors.white,
                               ),
-                            ],
-                          ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              seller?.email ?? '',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.white.withValues(alpha: 0.85),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              children: [
+                                const _HeaderChip(
+                                    icon: Icons.storefront_rounded,
+                                    label: 'Seller'),
+                                if (seller?.rating != null &&
+                                    seller!.rating > 0)
+                                  _HeaderChip(
+                                    icon: Icons.star_rounded,
+                                    label: seller.rating.toStringAsFixed(1),
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Stall info
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  _InfoRow(
-                    icon: Icons.store_outlined,
-                    label: 'Stall Name',
-                    value: seller?.stallName ?? '—',
-                  ),
-                  const Divider(height: 1),
-                  _InfoRow(
-                    icon: Icons.description_outlined,
-                    label: 'Description',
-                    value: (seller?.description ?? '').isNotEmpty
-                        ? seller!.description
-                        : '—',
-                  ),
-                  const Divider(height: 1),
-                  _InfoRow(
-                    icon: Icons.location_on_outlined,
-                    label: 'Location',
-                    value: (seller?.location ?? '').isNotEmpty
-                        ? seller!.location!
-                        : '—',
-                  ),
-                  const Divider(height: 1),
-                  _InfoRow(
-                    icon: Icons.pin_drop_outlined,
-                    label: 'GPS Coordinates',
-                    value: (seller?.latitude != null &&
-                            seller?.longitude != null)
-                        ? '${seller!.latitude!.toStringAsFixed(6)}, ${seller.longitude!.toStringAsFixed(6)}'
-                        : '—',
-                  ),
-                  const Divider(height: 1),
-                  _InfoRow(
-                    icon: Icons.restaurant_outlined,
-                    label: 'Cuisine Type',
-                    value: seller?.cuisineType ?? '—',
-                  ),
-                  const Divider(height: 1),
-                  _InfoRow(
-                    icon: Icons.phone_outlined,
-                    label: 'Phone',
-                    value: (seller?.phone ?? '').isNotEmpty
-                        ? seller!.phone
-                        : '—',
-                  ),
-                  const Divider(height: 1),
-                  _ScheduleInfoRow(
-                      operatingHours: seller?.operatingHours),
-                  const Divider(height: 1),
-                  _QrInfoRow(qrUrl: seller?.paymentQrUrl),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Log out
-            Container(
-              color: Colors.white,
-              child: ListTile(
-                onTap: () => _confirmLogout(context, auth),
-                leading: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.error.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.logout,
-                      size: 18, color: AppColors.error),
                 ),
-                title: const Text(
-                  'Log Out',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.error,
+                const SizedBox(height: 16),
+                SurfaceCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  child: Column(
+                    children: [
+                      _InfoRow(
+                        icon: Icons.store_outlined,
+                        label: 'Stall Name',
+                        value: seller?.stallName ?? '—',
+                      ),
+                      const Divider(height: 1),
+                      _InfoRow(
+                        icon: Icons.description_outlined,
+                        label: 'Description',
+                        value: (seller?.description ?? '').isNotEmpty
+                            ? seller!.description
+                            : '—',
+                      ),
+                      const Divider(height: 1),
+                      _InfoRow(
+                        icon: Icons.location_on_outlined,
+                        label: 'Location',
+                        value: (seller?.location ?? '').isNotEmpty
+                            ? seller!.location!
+                            : '—',
+                      ),
+                      const Divider(height: 1),
+                      _InfoRow(
+                        icon: Icons.pin_drop_outlined,
+                        label: 'GPS Coordinates',
+                        value: (seller?.latitude != null &&
+                                seller?.longitude != null)
+                            ? '${seller!.latitude!.toStringAsFixed(6)}, ${seller.longitude!.toStringAsFixed(6)}'
+                            : '—',
+                      ),
+                      const Divider(height: 1),
+                      _InfoRow(
+                        icon: Icons.restaurant_outlined,
+                        label: 'Cuisine Type',
+                        value: seller?.cuisineType ?? '—',
+                      ),
+                      const Divider(height: 1),
+                      _InfoRow(
+                        icon: Icons.phone_outlined,
+                        label: 'Phone',
+                        value: (seller?.phone ?? '').isNotEmpty
+                            ? seller!.phone
+                            : '—',
+                      ),
+                      const Divider(height: 1),
+                      _ScheduleInfoRow(operatingHours: seller?.operatingHours),
+                      const Divider(height: 1),
+                      _QrInfoRow(qrUrl: seller?.paymentQrUrl),
+                    ],
                   ),
                 ),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-              ),
+                const SizedBox(height: 16),
+                SurfaceCard(
+                  padding: EdgeInsets.zero,
+                  child: ListTile(
+                    onTap: () => _confirmLogout(context, auth),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(26)),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
+                    leading: const Icon(Icons.logout_rounded,
+                        color: AppColors.error),
+                    title: const Text(
+                      'Log out',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.error,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 32),
-          ],
+          ),
         ),
       ),
     );
@@ -264,8 +238,7 @@ class SellerSettingsScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Log Out?'),
         content: const Text('Are you sure you want to log out?'),
         actions: [
@@ -281,8 +254,8 @@ class SellerSettingsScreen extends StatelessWidget {
                     context, '/welcome', (route) => false);
               }
             },
-            child: const Text('Log Out',
-                style: TextStyle(color: AppColors.error)),
+            child:
+                const Text('Log Out', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -439,8 +412,7 @@ class _EditStallSheetState extends State<_EditStallSheet> {
   TimeOfDay _parseTime(String t) {
     try {
       final parts = t.split(':');
-      return TimeOfDay(
-          hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+      return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
     } catch (_) {
       return const TimeOfDay(hour: 8, minute: 0);
     }
@@ -685,14 +657,12 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                 child: _paymentQrData != null
                     ? Stack(fit: StackFit.expand, children: [
                         ImageHelper.buildImage(_paymentQrData,
-                            fit: BoxFit.contain,
-                            placeholder: _qrPlaceholder()),
+                            fit: BoxFit.contain, placeholder: _qrPlaceholder()),
                         Positioned(
                           top: 8,
                           right: 8,
                           child: GestureDetector(
-                            onTap: () =>
-                                setState(() => _paymentQrData = null),
+                            onTap: () => setState(() => _paymentQrData = null),
                             child: Container(
                               padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
@@ -758,8 +728,7 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                             ),
                             Switch(
                               value: day.isOpen,
-                              onChanged: (v) =>
-                                  setState(() => day.isOpen = v),
+                              onChanged: (v) => setState(() => day.isOpen = v),
                               activeThumbColor: AppColors.success,
                               activeTrackColor:
                                   AppColors.success.withValues(alpha: 0.3),
@@ -799,8 +768,7 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                               ),
                               Expanded(
                                 child: GestureDetector(
-                                  onTap: () =>
-                                      _pickDayTime(key, isFrom: false),
+                                  onTap: () => _pickDayTime(key, isFrom: false),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 6),
@@ -834,8 +802,7 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                         ),
                       ),
                       if (!isLast)
-                        const Divider(
-                            height: 1, indent: 14, endIndent: 14),
+                        const Divider(height: 1, indent: 14, endIndent: 14),
                     ],
                   );
                 }),
@@ -855,12 +822,11 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                   onTap: () => setState(() => _selectedCuisine = c),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: selected
-                          ? AppColors.primary
-                          : AppColors.background,
+                      color:
+                          selected ? AppColors.primary : AppColors.background,
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: selected
@@ -874,9 +840,8 @@ class _EditStallSheetState extends State<_EditStallSheet> {
                         fontSize: 13,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.normal,
-                        color: selected
-                            ? Colors.white
-                            : AppColors.textSecondary,
+                        color:
+                            selected ? Colors.white : AppColors.textSecondary,
                       ),
                     ),
                   ),
@@ -927,8 +892,8 @@ class _EditStallSheetState extends State<_EditStallSheet> {
               color: AppColors.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.qr_code_2,
-                color: AppColors.primary, size: 26),
+            child:
+                const Icon(Icons.qr_code_2, color: AppColors.primary, size: 26),
           ),
           const SizedBox(height: 8),
           const Text('Upload Payment QR',
@@ -992,8 +957,7 @@ class _EditStallSheetState extends State<_EditStallSheet> {
         keyboardType: keyboardType,
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle:
-              const TextStyle(color: AppColors.textHint, fontSize: 14),
+          hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
           prefixIcon: Icon(icon, color: AppColors.primary, size: 20),
           filled: true,
           fillColor: AppColors.background,
@@ -1026,16 +990,20 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label,
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.textHint)),
-              Text(value,
-                  style: const TextStyle(
-                      fontSize: 14, color: AppColors.textPrimary)),
-            ],
+          // Expanded so long values (e.g. the description) wrap on phones
+          // instead of running off the edge.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label,
+                    style: const TextStyle(
+                        fontSize: 11, color: AppColors.textHint)),
+                Text(value,
+                    style: const TextStyle(
+                        fontSize: 14, color: AppColors.textPrimary)),
+              ],
+            ),
           ),
         ],
       ),
@@ -1063,13 +1031,12 @@ class _QrInfoRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Payment QR',
-                    style:
-                        TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    style: TextStyle(fontSize: 11, color: AppColors.textHint)),
                 const SizedBox(height: 6),
                 if (qrUrl == null)
                   const Text('Not set',
-                      style: TextStyle(
-                          fontSize: 14, color: AppColors.textPrimary))
+                      style:
+                          TextStyle(fontSize: 14, color: AppColors.textPrimary))
                 else
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
@@ -1112,13 +1079,12 @@ class _ScheduleInfoRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Operating Hours',
-                    style:
-                        TextStyle(fontSize: 11, color: AppColors.textHint)),
+                    style: TextStyle(fontSize: 11, color: AppColors.textHint)),
                 const SizedBox(height: 6),
                 if (operatingHours == null)
                   const Text('Not set',
-                      style: TextStyle(
-                          fontSize: 14, color: AppColors.textPrimary))
+                      style:
+                          TextStyle(fontSize: 14, color: AppColors.textPrimary))
                 else
                   ...List.generate(SellerModel.dayKeys.length, (i) {
                     final key = SellerModel.dayKeys[i];
@@ -1161,6 +1127,38 @@ class _ScheduleInfoRow extends StatelessWidget {
                     );
                   }),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeaderChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  const _HeaderChip({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
             ),
           ),
         ],

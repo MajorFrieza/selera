@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/auth_shell.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -97,71 +98,56 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final isLoading =
         context.watch<AuthProvider>().status == AuthStatus.loading;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  // Back button
-                  IconButton(
-                    onPressed: () {
-                      if (_step == 2) {
-                        setState(() => _step = 1);
-                      } else {
-                        Navigator.pop(context);
-                      }
-                    },
-                    icon: const Icon(Icons.arrow_back_ios_new, size: 20),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Step indicator
-                  Row(
-                    children: [
-                      _StepDot(active: _step >= 1, done: _step > 1, number: 1),
-                      Expanded(
-                        child: Container(
-                          height: 2,
-                          color:
-                              _step > 1 ? AppColors.primary : AppColors.border,
-                        ),
-                      ),
-                      _StepDot(active: _step >= 2, done: false, number: 2),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-
-                  const Text(
-                    'Create Account',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Fill in your details to get started',
-                    style:
-                        TextStyle(fontSize: 14, color: AppColors.textSecondary),
-                  ),
-                  const SizedBox(height: 24),
-
-                  if (_step == 1) _buildStep1() else _buildStep2(isLoading),
-                ],
+    return AuthShell(
+      onBack: () {
+        if (_step == 2) {
+          setState(() => _step = 1);
+        } else if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        } else {
+          Navigator.pushReplacementNamed(context, '/welcome');
+        }
+      },
+      panelTitle: 'Join selera.',
+      panelSubtitle: _isCustomer
+          ? 'Order from campus stalls and pick up without the queue.'
+          : 'Put your stall online and take orders before the rush.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Step indicator
+          Row(
+            children: [
+              _StepDot(active: _step >= 1, done: _step > 1, number: 1),
+              Expanded(
+                child: Container(
+                  height: 2,
+                  color: _step > 1 ? AppColors.primary : AppColors.border,
+                ),
               ),
+              _StepDot(active: _step >= 2, done: false, number: 2),
+            ],
+          ),
+          const SizedBox(height: 28),
+
+          const Text(
+            'Create your account',
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.6,
+              color: AppColors.textPrimary,
             ),
           ),
-        ),
+          const SizedBox(height: 6),
+          const Text(
+            'Fill in your details to get started',
+            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 24),
+
+          if (_step == 1) _buildStep1() else _buildStep2(isLoading),
+        ],
       ),
     );
   }
@@ -420,7 +406,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       hintText: hint,
       hintStyle: const TextStyle(color: AppColors.textHint, fontSize: 14),
       filled: true,
-      fillColor: const Color(0xFFF8F8F8),
+      fillColor: AppColors.background,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),

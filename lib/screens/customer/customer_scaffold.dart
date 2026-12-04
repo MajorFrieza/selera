@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../utils/app_colors.dart';
+import '../../widgets/brand.dart';
+import '../../widgets/layout.dart';
 import 'home_screen.dart';
 import 'search_screen.dart';
 import 'cart_screen.dart';
@@ -57,21 +59,7 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
                         setState(() => _currentIndex = index),
                     leading: const Padding(
                       padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
-                      child: Row(
-                        children: [
-                          Icon(Icons.restaurant_menu,
-                              color: AppColors.primary, size: 26),
-                          SizedBox(width: 12),
-                          Text(
-                            'FoodHub',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
+                      child: SeleraWordmark(height: 30),
                     ),
                     destinations: [
                       const NavigationRailDestination(
@@ -110,7 +98,7 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                       final contentWidth =
-                          constraints.maxWidth.clamp(0.0, 1440.0);
+                          constraints.maxWidth.clamp(0.0, AppLayout.maxContentWidth);
                       return Align(
                         alignment: Alignment.topCenter,
                         child: SizedBox(

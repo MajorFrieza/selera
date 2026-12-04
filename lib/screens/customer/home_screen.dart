@@ -10,6 +10,7 @@ import '../../services/database_service.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/image_helper.dart';
+import '../../widgets/brand.dart';
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback? onSwitchToSearch;
@@ -46,9 +47,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String _greeting() {
     final h = DateTime.now().hour;
-    if (h < 12) return 'Good Morning';
-    if (h < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (h < 11) return 'Selamat pagi';
+    if (h < 15) return 'Selamat tengah hari';
+    if (h < 19) return 'Selamat petang';
+    return 'Selamat malam';
+  }
+
+  /// On wide screens the hero banner shows a dish photo on its right side.
+  /// The text sets the banner height; the photo just fills that height.
+  Widget _withHeroPhoto(bool isWide, Widget content) {
+    if (!isWide) return content;
+    const photoWidth = 340.0;
+    return Stack(
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: photoWidth),
+          child: content,
+        ),
+        Positioned(
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width: photoWidth,
+          child: Image.asset(BrandFood.laksa, fit: BoxFit.cover),
+        ),
+      ],
+    );
   }
 
   void _showNotifications(BuildContext context, String userId) {
@@ -86,93 +110,128 @@ class _HomeScreenState extends State<HomeScreen> {
               primary: false,
               physics: const ClampingScrollPhysics(),
               slivers: [
-                // Header
+                // Header: greeting + hero banner with search
                 SliverToBoxAdapter(
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AppColors.primary, AppColors.primaryDark],
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        borderRadius: BorderRadius.circular(26),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.22),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
                       ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _greeting(),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.8),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    userName,
-                                    style: const TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => _showNotifications(
-                                  context, auth.currentUserId),
-                              child: Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_outlined,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        // Search bar
-                        GestureDetector(
-                          onTap: () => widget.onSwitchToSearch?.call(),
-                          child: Container(
-                            height: 46,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
-                            child: const Row(
+                      clipBehavior: Clip.antiAlias,
+                      child: _withHeroPhoto(
+                          isWide,
+                          Padding(
+                            padding: EdgeInsets.fromLTRB(
+                                isWide ? 36 : 20,
+                                isWide ? 32 : 20,
+                                isWide ? 28 : 20,
+                                isWide ? 32 : 20),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(Icons.search,
-                                    color: AppColors.textHint, size: 20),
-                                SizedBox(width: 10),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '${_greeting()}, ${userName.split(' ').first} 👋',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white
+                                              .withValues(alpha: 0.9),
+                                        ),
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () => _showNotifications(
+                                          context, auth.currentUserId),
+                                      child: Container(
+                                        width: 40,
+                                        height: 40,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.18),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: const Icon(
+                                          Icons.notifications_outlined,
+                                          color: Colors.white,
+                                          size: 22,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
                                 Text(
-                                  'Search restaurants or food...',
+                                  'Hungry between classes?',
                                   style: TextStyle(
-                                    color: AppColors.textHint,
+                                    fontSize: isWide ? 38 : 26,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.8,
+                                    height: 1.1,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  'Skip the queue. Order now, pick up when your lecture ends.',
+                                  style: TextStyle(
                                     fontSize: 14,
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                  ),
+                                ),
+                                const SizedBox(height: 18),
+                                // Search bar
+                                ConstrainedBox(
+                                  constraints:
+                                      const BoxConstraints(maxWidth: 560),
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        widget.onSwitchToSearch?.call(),
+                                    child: Container(
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 18),
+                                      child: const Row(
+                                        children: [
+                                          Icon(Icons.search_rounded,
+                                              color: AppColors.textSecondary,
+                                              size: 22),
+                                          SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              'Search nasi lemak, laksa, teh tarik...',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: AppColors.textSecondary,
+                                                fontSize: 14,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      ],
+                          )),
                     ),
                   ),
                 ),
@@ -180,7 +239,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 // Cuisine filter pills
                 SliverToBoxAdapter(
                   child: Container(
-                    color: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -195,12 +253,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 7),
+                                    horizontal: 16, vertical: 9),
                                 decoration: BoxDecoration(
                                   color: selected
                                       ? AppColors.primary
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(20),
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(30),
                                   border: Border.all(
                                     color: selected
                                         ? AppColors.primary
