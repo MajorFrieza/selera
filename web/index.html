@@ -39,7 +39,6 @@
   -->
   <link rel="preload" href="main.dart.js" as="script">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-  <link rel="preload" href="assets/assets/images/selera_mark.png" as="image">
   <link rel="preload" href="assets/assets/images/selera_mark.png" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="assets/assets/images/food/nasi-lemak.jpg" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="assets/assets/images/food/laksa-sarawak.jpg" as="fetch" crossorigin="anonymous">
@@ -47,50 +46,6 @@
   <link rel="preload" href="assets/assets/images/food/mee-goreng-mamak.jpg" as="fetch" crossorigin="anonymous">
 
   <style>
-    /* Loading screen shown while the app downloads. It matches the app's
-       splash screen and fades out once Flutter draws its first frame. */
-    #loader {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(to bottom right, #8B1538 0%, #B0233F 55%, #F26A1B 100%);
-      color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      transition: opacity 0.4s ease;
-    }
-    #loader.done { opacity: 0; pointer-events: none; }
-    #loader .tile {
-      width: 104px;
-      height: 104px;
-      box-sizing: border-box;
-      padding: 17px;
-      border-radius: 29px;
-      background: #fff;
-      box-shadow: 0 10px 31px rgba(0, 0, 0, 0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #loader .tile img { height: 71px; }
-    #loader .name { margin-top: 24px; font-size: 40px; font-weight: 800; letter-spacing: -1px; }
-    #loader .tagline { margin-top: 6px; font-size: 15px; opacity: 0.85; }
-    #loader .spinner {
-      margin-top: 48px;
-      width: 26px;
-      height: 26px;
-      box-sizing: border-box;
-      border: 2.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: rgba(255, 255, 255, 0.75);
-      border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { #loader .spinner { animation-duration: 3s; } }
-
     html,
     body {
       width: 100%;
@@ -109,20 +64,6 @@
   </style>
 </head>
 <body>
-  <div id="loader" role="status" aria-label="Loading Selera">
-    <div class="tile"><img src="assets/assets/images/selera_mark.png" alt=""></div>
-    <div class="name">selera</div>
-    <div class="tagline">Campus food, ready when you are.</div>
-    <div class="spinner"></div>
-  </div>
-  <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var loader = document.getElementById('loader');
-      if (!loader) return;
-      loader.classList.add('done');
-      setTimeout(function () { loader.remove(); }, 500);
-    });
-  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

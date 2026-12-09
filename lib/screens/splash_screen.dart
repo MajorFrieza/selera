@@ -30,14 +30,7 @@ class _SplashScreenState extends State<SplashScreen>
     _scaleAnim = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
-    // On the web, web/index.html already shows an identical loading screen
-    // while the app downloads, so appear fully drawn instead of animating in
-    // again. On phones the splash is the first thing users see, so animate.
-    if (kIsWeb) {
-      _controller.value = 1;
-    } else {
-      _controller.forward();
-    }
+    _controller.forward();
     _navigate();
   }
 
@@ -62,9 +55,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _navigate() async {
     await Future.wait([
-      // A short minimum on phones so the logo animation can finish. The web
-      // has already shown its loading screen for the whole download.
-      Future.delayed(kIsWeb ? Duration.zero : const Duration(seconds: 2)),
+      // Long enough for the logo animation to finish. Web visitors have
+      // already waited for the app to download, so keep it shorter there.
+      Future.delayed(kIsWeb
+          ? const Duration(milliseconds: 1200)
+          : const Duration(seconds: 2)),
       // On a slow connection, wait a little longer for the images, but never
       // hold the user on the splash screen for more than a few seconds.
       Future<void>(() => _imagesReady ?? Future<void>.value())
