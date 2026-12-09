@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
@@ -29,7 +30,14 @@ class _SplashScreenState extends State<SplashScreen>
     _scaleAnim = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
-    _controller.forward();
+    // On the web, web/index.html already shows an identical loading screen
+    // while the app downloads, so appear fully drawn instead of animating in
+    // again. On phones the splash is the first thing users see, so animate.
+    if (kIsWeb) {
+      _controller.value = 1;
+    } else {
+      _controller.forward();
+    }
     _navigate();
   }
 
@@ -54,7 +62,9 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _navigate() async {
     await Future.wait([
-      Future.delayed(const Duration(seconds: 2)),
+      // A short minimum on phones so the logo animation can finish. The web
+      // has already shown its loading screen for the whole download.
+      Future.delayed(kIsWeb ? Duration.zero : const Duration(seconds: 2)),
       // On a slow connection, wait a little longer for the images, but never
       // hold the user on the splash screen for more than a few seconds.
       Future<void>(() => _imagesReady ?? Future<void>.value())
