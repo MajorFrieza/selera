@@ -33,8 +33,34 @@ class _SplashScreenState extends State<SplashScreen>
     _navigate();
   }
 
+  Future<void>? _imagesReady;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Start loading the logo and the welcome/sign-in food photos while the
+    // splash is showing, so those pages never appear with empty image tiles.
+    _imagesReady ??= Future.wait([
+      for (final asset in const [
+        'assets/images/selera_mark.png',
+        BrandFood.nasiLemak,
+        BrandFood.laksa,
+        BrandFood.tehTarik,
+        BrandFood.meeGoreng,
+      ])
+        precacheImage(AssetImage(asset), context),
+    ]);
+  }
+
   Future<void> _navigate() async {
-    await Future.delayed(const Duration(seconds: 2));
+    await Future.wait([
+      Future.delayed(const Duration(seconds: 2)),
+      // On a slow connection, wait a little longer for the images, but never
+      // hold the user on the splash screen for more than a few seconds.
+      Future<void>(() => _imagesReady ?? Future<void>.value())
+          .timeout(const Duration(seconds: 5), onTimeout: () {})
+          .catchError((_) {}),
+    ]);
     if (!mounted) return;
 
     final authProvider = context.read<AuthProvider>();

@@ -112,10 +112,12 @@ class _SellerScaffoldState extends State<SellerScaffold> {
                     unselectedIconTheme:
                         const IconThemeData(color: AppColors.textSecondary),
                     selectedLabelTextStyle: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                     ),
                     unselectedLabelTextStyle: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
                       color: AppColors.textSecondary,
                     ),
                     onDestinationSelected: (index) =>

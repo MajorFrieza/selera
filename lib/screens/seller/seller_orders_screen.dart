@@ -62,8 +62,10 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen>
           indicatorColor: AppColors.primary,
           indicatorWeight: 2.5,
           dividerColor: AppColors.border,
-          labelStyle:
-              const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+          labelStyle: const TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 14,
+              fontWeight: FontWeight.w700),
           tabs: const [
             Tab(text: 'Active'),
             Tab(text: 'History'),

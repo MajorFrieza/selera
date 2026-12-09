@@ -74,6 +74,7 @@ class AppTheme {
         elevation: 0,
         centerTitle: true,
         titleTextStyle: TextStyle(
+          fontFamily: 'PlusJakartaSans',
           fontSize: 18,
           fontWeight: FontWeight.w600,
           color: AppColors.textOnPrimary,
@@ -88,6 +89,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -103,6 +105,7 @@ class AppTheme {
             borderRadius: BorderRadius.circular(12),
           ),
           textStyle: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -112,6 +115,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: const TextStyle(
+            fontFamily: 'PlusJakartaSans',
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -143,6 +147,7 @@ class AppTheme {
           fontSize: 14,
         ),
         labelStyle: const TextStyle(
+          fontFamily: 'PlusJakartaSans',
           color: AppColors.textSecondary,
           fontSize: 14,
         ),
@@ -159,7 +164,8 @@ class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.background,
         selectedColor: AppColors.primary,
-        labelStyle: const TextStyle(fontSize: 12),
+        labelStyle:
+            const TextStyle(fontFamily: 'PlusJakartaSans', fontSize: 12),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),

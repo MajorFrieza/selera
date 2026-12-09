@@ -534,8 +534,10 @@ class _EmptyCart extends StatelessWidget {
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24)),
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-              textStyle:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              textStyle: const TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600),
             ),
           ),
         ],

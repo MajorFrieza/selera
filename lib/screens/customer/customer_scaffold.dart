@@ -49,10 +49,12 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
                     unselectedIconTheme:
                         const IconThemeData(color: AppColors.textSecondary),
                     selectedLabelTextStyle: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                     ),
                     unselectedLabelTextStyle: const TextStyle(
+                      fontFamily: 'PlusJakartaSans',
                       color: AppColors.textSecondary,
                     ),
                     onDestinationSelected: (index) =>
@@ -97,8 +99,8 @@ class _CustomerScaffoldState extends State<CustomerScaffold> {
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final contentWidth =
-                          constraints.maxWidth.clamp(0.0, AppLayout.maxContentWidth);
+                      final contentWidth = constraints.maxWidth
+                          .clamp(0.0, AppLayout.maxContentWidth);
                       return Align(
                         alignment: Alignment.topCenter,
                         child: SizedBox(

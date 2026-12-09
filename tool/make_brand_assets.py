@@ -69,7 +69,7 @@ def main(source: str) -> None:
 
     images = ROOT / "assets" / "images"
     mark_out = mark.copy()
-    mark_out.thumbnail((512, 512), Image.LANCZOS)
+    mark_out.thumbnail((256, 256), Image.LANCZOS)
     mark_out.save(images / "selera_mark.png", optimize=True)
     logo_out = logo.copy()
     logo_out.thumbnail((900, 900), Image.LANCZOS)

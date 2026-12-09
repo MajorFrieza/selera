@@ -492,7 +492,10 @@ class _DemoAccessCard extends StatelessWidget {
     backgroundColor: Colors.white,
     side: const BorderSide(color: AppColors.primary),
     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-    textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+    textStyle: const TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontSize: 13,
+        fontWeight: FontWeight.w700),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   );
 }

@@ -90,7 +90,9 @@ class OrderHistoryScreen extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 28, vertical: 14),
                                 textStyle: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w600),
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600),
                               ),
                             ),
                           ],
